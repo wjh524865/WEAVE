@@ -57,12 +57,6 @@ def render(section: str, *, data_dir: Path | None, output_dir: Path | None, font
     before = {p.name: digest(p) for p in sorted(data.glob('*.csv'))}
     if not before:
         raise ValueError(f'No CSV results found in {data}')
-    manifest = json.loads((PAPER / 'manifest.json').read_text())
-    expected = {Path(e['path']).name: e['sha256'] for e in manifest['files']
-                if e['kind'] == 'data' and e['path'].startswith(section + '/')}
-    changed = sorted(name for name in set(before) | set(expected) if before.get(name) != expected.get(name))
-    if changed:
-        print('Using modified result tables: ' + ', '.join(changed), flush=True)
     fonts = configure_fonts(font_dir)
     import matplotlib
     import numpy as np
@@ -107,7 +101,7 @@ def render(section: str, *, data_dir: Path | None, output_dir: Path | None, font
                 raise RuntimeError(f'Missing figure output: {path}')
             outputs[path.relative_to(output).as_posix()] = digest(path)
     report = {'section': section, 'paper_section': config['paper_section'],
-              'data_unchanged': True, 'matches_supplied_csvs': not changed,
+              'data_unchanged': True,
               'data_sha256': before, 'outputs': outputs, 'fonts': fonts,
               'versions': {'python': platform.python_version(), 'matplotlib': matplotlib.__version__,
                            'numpy': np.__version__, 'Pillow': PIL.__version__}, **details}

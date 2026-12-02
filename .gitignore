@@ -9,4 +9,6 @@ dist/
 data/raw/*
 !data/raw/.gitkeep
 results/reproduced/
+results/paper/*/figures/
+results/paper/provenance/
 .cache/

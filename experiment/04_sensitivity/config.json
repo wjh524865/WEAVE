@@ -3,7 +3,6 @@
   "paper_section": "5.5",
   "default_mode": "checked_in_data",
   "data_dir": "results/paper/04_sensitivity/data",
-  "figure_dir": "results/paper/04_sensitivity/figures",
   "output_dir": "results/reproduced/04_sensitivity",
   "figures": [
     {

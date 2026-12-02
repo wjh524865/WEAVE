@@ -12,6 +12,6 @@ and the WAF curve for the role-generation threshold. `q-role-formation.csv`
 supplies the three role-completion curves.
 
 These WAF aggregates cover user-phase writes and exclude migration costs.
-The OP comparison uses the common available SSD subset described in the
-supplied provenance, not a whole-cluster aggregate. The accepted single-column
+The OP comparison uses a common available SSD subset, not a whole-cluster
+aggregate. The accepted single-column
 three-panel layout and shared legend row are preserved.

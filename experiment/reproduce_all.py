@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 import subprocess
 import sys
@@ -16,9 +15,9 @@ def main() -> int:
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'results/reproduced')
     parser.add_argument('--font-dir', type=Path, help='directory containing Arial regular and bold fonts')
     args = parser.parse_args()
-    manifest = json.loads((ROOT / 'results/paper/manifest.json').read_text())
-    for section in manifest['sections']:
-        command = [sys.executable, str(ROOT / 'experiment' / section / 'plot.py'),
+    for script in sorted((ROOT / 'experiment').glob('[0-9][0-9]_*/plot.py')):
+        section = script.parent.name
+        command = [sys.executable, str(script),
                    '--output-dir', str(args.output_dir.expanduser().resolve() / section)]
         if args.font_dir:
             command += ['--font-dir', str(args.font_dir.expanduser().resolve())]

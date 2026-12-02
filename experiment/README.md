@@ -3,6 +3,7 @@
 The plotting modules read the supplied experiment-result CSVs under
 `results/paper/` and redraw the nine accepted experimental figures.
 They preserve the original numerical calculations, font, colors, and layout.
+Generated figures are not checked into the repository.
 This command redraws saved results; it does not rerun the trace simulations.
 
 ## Setup and Run
@@ -15,7 +16,7 @@ python experiment/reproduce_all.py
 Outputs are written to `results/reproduced/<module>/figures/` as vector PDF,
 editable SVG, and 600-dpi PNG. Each module also writes a `run-report.json` with
 versions, font hashes, input hashes, and output hashes, plus layout checks in
-`qa/`. Input CSVs and checked-in reference figures are never overwritten.
+`qa/`. Input CSVs are never overwritten.
 
 Arial regular and bold must be installed. Font files are not distributed.
 For a custom font directory or output location:
@@ -42,16 +43,12 @@ change when earlier figures are added or removed.
 | 9 | [04_sensitivity](04_sensitivity/README.md), §5.5 | OP, internal mechanisms, and role-generation threshold | `fig09-sensitivity` |
 
 Each module has a `plot.py` entry point and a `config.json` recording its
-inputs, reference figures, and output names. To redraw one module:
+inputs and output names. To redraw one module:
 
 ```bash
 python experiment/01_overall/plot.py
 ```
 
 Module entry points accept `--data-dir`, `--output-dir`, and `--font-dir`.
-Custom result tables retain the same schemas; changes from the supplied CSVs
-are reported. Shared renderers and accounting helpers live in `common/`.
-
-The source archive, hashes, and original accounting notes are recorded under
-`results/paper/manifest.json` and `results/paper/provenance/`. Historical paths
-in provenance records are source identifiers, not runtime dependencies.
+Custom result tables must retain the same schemas.
+Shared renderers and accounting helpers live in `common/`.

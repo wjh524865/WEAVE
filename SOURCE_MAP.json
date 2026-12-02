@@ -14,8 +14,7 @@
     "Source cleanup does not revalidate historical paper experiment results.",
     "Organized the source release following SpanDC: core under src/weave, comparison implementations under baselines, data requirements under data; removed the synthetic showcase and its outputs.",
     "Removed the non-paper curve-plus-migrator comparison implementation, exports, and its dedicated test; retained No migration, Balance-only, and Curve-cluster.",
-    "Imported 14 supplied experiment CSVs and nine accepted reference PDFs byte-for-byte from Weave-Plotting-20261202.zip; organized plotting modules and saved results following SpanDC.",
-    "Preserved plotting and accounting function bodies apart from a path-only CSV reader adaptation; all nine regenerated PDFs match the supplied PDFs in page size, text, and raster content at 216 dpi."
+    "Published the 14 supplied experiment CSVs and plotting scripts; figures are generated on demand and are excluded from version control along with experiment provenance records."
   ],
   "files": [
     {
@@ -1008,11 +1007,11 @@
   "package_files": [
     {
       "destination": ".gitignore",
-      "release_sha256": "103d49595f5ed4ee07f14d1f842a8e84b39fb1f40dda83c77d546127ba181a3f"
+      "release_sha256": "047abda4343fa8e538985a583ccea852b07ffd3af76a60bdc82e88ea28fb0850"
     },
     {
       "destination": "README.md",
-      "release_sha256": "8566771cb80cdbe2221cf4d642489c652491896b6858296fcf81cee951b4a2c8"
+      "release_sha256": "910e449d9d718e2ce60cc2eff9e32f8c437c26a8f24ed62a49c758af5a3afe0f"
     },
     {
       "destination": "baselines/README.md",
@@ -1040,7 +1039,7 @@
     },
     {
       "destination": "experiment/01_overall/config.json",
-      "release_sha256": "f6828da843a7c882e0b4244ad20f3b0602a5f0d55afe1ece6eab3161e13a1d7a"
+      "release_sha256": "224f1cff5efd4a04049f270fc434a643ff42b1c938b8051dba73f25a40ab022e"
     },
     {
       "destination": "experiment/01_overall/plot.py",
@@ -1052,7 +1051,7 @@
     },
     {
       "destination": "experiment/02_mechanisms/config.json",
-      "release_sha256": "123735ec5854662efc46a4f7a8e1e9a8a5f656897bd7341f203a336a7b58e0da"
+      "release_sha256": "2b7f39e80052375de2cf66ad1c398c00b58d056fae1f38614ecd9dd1fb64d16f"
     },
     {
       "destination": "experiment/02_mechanisms/plot.py",
@@ -1064,7 +1063,7 @@
     },
     {
       "destination": "experiment/03_tradeoffs/config.json",
-      "release_sha256": "88b6bf9cc51abadb60e14d4bf13d22090a69f58980016f8a373f16d9bd69eeda"
+      "release_sha256": "852aa9d390bad74a99f7c339e0edadab521ff6e965f4eff00038378fd6f4ed82"
     },
     {
       "destination": "experiment/03_tradeoffs/plot.py",
@@ -1072,11 +1071,11 @@
     },
     {
       "destination": "experiment/04_sensitivity/README.md",
-      "release_sha256": "f4ae55af10c8435f5eed2410fa95b70b693035c0b14dc216509b6efa6720585d"
+      "release_sha256": "3ed9f3b924af56ed22f87e54424c9f25144a13619eee32d3af11f486437dfe0e"
     },
     {
       "destination": "experiment/04_sensitivity/config.json",
-      "release_sha256": "f180dcb805488eecc962ccba1a4065e5c246becbdaca7403ee0f5a657b959725"
+      "release_sha256": "33d21be35e284ae9e47f57a093152149f45264ebdf4454663ef938976b82db9d"
     },
     {
       "destination": "experiment/04_sensitivity/plot.py",
@@ -1084,7 +1083,7 @@
     },
     {
       "destination": "experiment/README.md",
-      "release_sha256": "1a78b32bd3143d118df6eb81e26a8069aeaeeec6421f21cdef8247ad2b9fc1ec"
+      "release_sha256": "677608b4474ffc130c667032b21784778e19a7f10318881e7bceec6ca787a191"
     },
     {
       "destination": "experiment/common/__init__.py",
@@ -1092,11 +1091,11 @@
     },
     {
       "destination": "experiment/common/render.py",
-      "release_sha256": "590e3f14571f3fb5a076961aa88b89e4c5a3f959bdfa96116f19d7321fbaa593"
+      "release_sha256": "a337bd440b8eb59549068da0425b96bda40bbd31c81dd3bcd3f9b59576a8f688"
     },
     {
       "destination": "experiment/reproduce_all.py",
-      "release_sha256": "a1fdefc47be963c03083bec327e96a7c5531e6389985e4e6869538e1d13e1206"
+      "release_sha256": "5b81fcbcf3b50b9e20f836ebe2dd6b7ce7da26a7924c47b36ec5d26bc5014761"
     },
     {
       "destination": "pyproject.toml",
@@ -1123,18 +1122,6 @@
       "release_sha256": "ffefd514ffbda121aa31dd3a7bf0acaac28893457f161c6d2ec20288820c2c8e"
     },
     {
-      "destination": "results/paper/01_overall/figures/fig01-overall.pdf",
-      "release_sha256": "88cc97653ef7a003abbd26964525289df0654d36f6741f930ec7d1cd57dee9eb"
-    },
-    {
-      "destination": "results/paper/01_overall/figures/fig01-overall.png",
-      "release_sha256": "da6aa122cd80fb0c887366f41eaef970a9a6f68d957c985960453d9ddf0996e9"
-    },
-    {
-      "destination": "results/paper/01_overall/figures/fig01-overall.svg",
-      "release_sha256": "7ec0ad21194c6538ff002b831f84288a19cc0a3f51f64ef04fd932c31826b52a"
-    },
-    {
       "destination": "results/paper/02_mechanisms/data/cluster-lifetime-composition-by-window.csv",
       "release_sha256": "04a4ad170e8630deed00e6ce5db9ab2da7f84a78218739414ca7ed28ecdc52d3"
     },
@@ -1159,96 +1146,12 @@
       "release_sha256": "b68adaffda26d59691559f6c480b5e025b69189bf499f44c96682389a5693303"
     },
     {
-      "destination": "results/paper/02_mechanisms/figures/fig02-role-dictionary.pdf",
-      "release_sha256": "2cfaf1a5688ec923239ef7ee6437a1bf700ac28fd5470603c8434ad7c3b9626f"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig02-role-dictionary.png",
-      "release_sha256": "1e753af136da9842fc5e09b36d3297071ea2c3d6b26117fc831ae6196cbbbf42"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig02-role-dictionary.svg",
-      "release_sha256": "f5bcd7aa2079a8acbf1cac419ca21148f6a9408a6d2df03b08d2e308f32178d0"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig03-role-waf.pdf",
-      "release_sha256": "0f82de9e43fb45c3c00464237efabbd2f0d9b56595d74080914690ecee42ad3c"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig03-role-waf.png",
-      "release_sha256": "0cac88d17d1142a0c8205be5c4360b2287b09f0ae9f4a7a821e9a809d5c681d1"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig03-role-waf.svg",
-      "release_sha256": "e1e31eda8aacc3a7996a747637ecb7df59a995a6385880fe0c584207cf3286fd"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig04-role-composition.pdf",
-      "release_sha256": "45fc6d1b425cfb4545a1e95bc2e946f02688a337afa271bd653b7da9c090a4f7"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig04-role-composition.png",
-      "release_sha256": "c792ae8b28ea49cf307db7011daa4ae0af7d4b021f3f690aff32e5247eb79675"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig04-role-composition.svg",
-      "release_sha256": "e439447b4b644f589ff68def17eaa697602b726d99dfb4c2bac2371253e13349"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig05-cluster-stability.pdf",
-      "release_sha256": "fb8d857ef0d4553176093c95be68565f9fb11bc1d99a84e9c9a01094ec489320"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig05-cluster-stability.png",
-      "release_sha256": "4184e603cc5184ff15fb22208c8ec276e014998776676e55ae56ed8078fb4dd3"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig05-cluster-stability.svg",
-      "release_sha256": "e969011ac84e80091f6a4d79a8eb35cac28c3bf210f3476d5dcc6436d983fb13"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig06-role-stability.pdf",
-      "release_sha256": "baffb382db9b6132065fc5cc4b850c99eabdc1a60375a594ab348a7d9ee0a96d"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig06-role-stability.png",
-      "release_sha256": "46d20eb711586fd15a66a3bd3aa8a7fc8705058ea6e28a3fe31278501d17c89c"
-    },
-    {
-      "destination": "results/paper/02_mechanisms/figures/fig06-role-stability.svg",
-      "release_sha256": "1797901159fc6d9c025f4db27dcb62e32dc908347362cda29100a13ffe241846"
-    },
-    {
       "destination": "results/paper/03_tradeoffs/data/alpha-migration-cost.csv",
       "release_sha256": "67e6406890d2c561acf1875fbd94f36e0066120edb04de01946474d7acca62c9"
     },
     {
       "destination": "results/paper/03_tradeoffs/data/eta-layout-lifetime.csv",
       "release_sha256": "1ca4ab994f7f4e1df0d7368e47e805cec19189d2a42c2684cac4e15bd087408c"
-    },
-    {
-      "destination": "results/paper/03_tradeoffs/figures/fig07-eta-tradeoff.pdf",
-      "release_sha256": "4991e1048aa340383b7a86b9f13b11ad44faab86149a68515b3993e7030b735c"
-    },
-    {
-      "destination": "results/paper/03_tradeoffs/figures/fig07-eta-tradeoff.png",
-      "release_sha256": "bbce4d308cbc75fbd2da3aa2111a7492281076f9a07bc0180835397658fc887e"
-    },
-    {
-      "destination": "results/paper/03_tradeoffs/figures/fig07-eta-tradeoff.svg",
-      "release_sha256": "245d59966ec543fa14d238297394460d53f709b3712da963bde85f684b23ec97"
-    },
-    {
-      "destination": "results/paper/03_tradeoffs/figures/fig08-alpha-tradeoff.pdf",
-      "release_sha256": "3ef47d5379f2beb50e5226fb0771ca77504ce3299af8d631ab920919ab1f205f"
-    },
-    {
-      "destination": "results/paper/03_tradeoffs/figures/fig08-alpha-tradeoff.png",
-      "release_sha256": "89c8525df7a0106d30925fba7a8dccb2e8b76105861894d7cc8f4c4a7bbbb796"
-    },
-    {
-      "destination": "results/paper/03_tradeoffs/figures/fig08-alpha-tradeoff.svg",
-      "release_sha256": "4e227904b921828414267b6996d9398e1bd9fd390f761fab641eff56e87fc4ec"
     },
     {
       "destination": "results/paper/04_sensitivity/data/q-role-formation.csv",
@@ -1259,72 +1162,8 @@
       "release_sha256": "69ef5e005745ecfda3568899a5aea6d65f8fc867e363aaf58b71ccb326b1183e"
     },
     {
-      "destination": "results/paper/04_sensitivity/figures/fig09-sensitivity.pdf",
-      "release_sha256": "6862ccb4724146a61e77d0c3416e48088a6607a2b1c2be6cc4f82ce0b686a896"
-    },
-    {
-      "destination": "results/paper/04_sensitivity/figures/fig09-sensitivity.png",
-      "release_sha256": "e4c9042bc44bbd98cf1ef04823d11769786a1170b952c8248adc6aaa47576914"
-    },
-    {
-      "destination": "results/paper/04_sensitivity/figures/fig09-sensitivity.svg",
-      "release_sha256": "6a03ad1f8300f1d79324a7db98920fb269bc5b1aaccf349f6caa217917f99e07"
-    },
-    {
       "destination": "results/paper/README.md",
-      "release_sha256": "5e281ce45b5b50f8eb724dddbd9905705ef377db6556f4a97912b5cbac5dadca"
-    },
-    {
-      "destination": "results/paper/manifest.json",
-      "release_sha256": "99b1bb45b4202b3d22dc40097f31d77ba15c3107a98a9a033d202db2b68f9927"
-    },
-    {
-      "destination": "results/paper/provenance/5.2/README.md",
-      "release_sha256": "4951934728ff9fbe8fc7e0ef56cd1ab3167eeb10ebb89ae22326ff72b13f3131"
-    },
-    {
-      "destination": "results/paper/provenance/5.2/analysis.md",
-      "release_sha256": "5a8f8cf4cd296579b5b9a5b9b313df6cbece140e28479cfc870791d49e5a8ec5"
-    },
-    {
-      "destination": "results/paper/provenance/5.2/figure52-provenance.json",
-      "release_sha256": "38422b185432ec87cbdfcf11d0e34b6d26dfbf279ce7c364b88a2a370be938dd"
-    },
-    {
-      "destination": "results/paper/provenance/5.3/README.md",
-      "release_sha256": "49c031f0f4c7c3e119e7b6ad611bc103daade9ad15b3a94555f61883365893e1"
-    },
-    {
-      "destination": "results/paper/provenance/5.3/analysis.md",
-      "release_sha256": "82876eb9850f5267d355e56b2a3f6c7b0d84320e44310e7cbb627cc756a3939a"
-    },
-    {
-      "destination": "results/paper/provenance/5.3/figure53-provenance.json",
-      "release_sha256": "1540b15211f05212a79bea0f2334f8150b1e603ea914d31fcd758fee798cc861"
-    },
-    {
-      "destination": "results/paper/provenance/5.5/README.md",
-      "release_sha256": "97ebbb9741fabfc6e4803a4d57ea5aa81bf0468e7b854ad6be39b54f805d46d6"
-    },
-    {
-      "destination": "results/paper/provenance/original-manifest.sha256.json",
-      "release_sha256": "72cd5c1df9a22ae624c5039d885406d71340687d5e2f9d70a226b06f68a9870a"
-    },
-    {
-      "destination": "results/paper/provenance/original-requirements.txt",
-      "release_sha256": "8658bb4973a85615811aa9f5d4560a3107f28f00f0452a739a2ebea91fa78af8"
-    },
-    {
-      "destination": "results/paper/provenance/original-running-notes.md",
-      "release_sha256": "3958bf90427712290e44d3bfd8ebe6db2382b8f9095c0dcf0f3c18287daaacc9"
-    },
-    {
-      "destination": "results/paper/provenance/original-verification.json",
-      "release_sha256": "cedabf809fd6b119173cdd4eff9e6368746d9d2acd5ccd271acdce70b8e98920"
-    },
-    {
-      "destination": "results/paper/provenance/package.json",
-      "release_sha256": "9a3e955f765418927916989121bca2f4d9e5e8c44e5bf8fefd8063040c1712d3"
+      "release_sha256": "59b97194604e6270239c1f2b229e8430764ec5b19912b3b031a4fc3a16625b29"
     },
     {
       "destination": "scripts/build_native.py",
