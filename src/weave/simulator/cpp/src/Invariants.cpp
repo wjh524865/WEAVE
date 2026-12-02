@@ -118,7 +118,7 @@ void Simulator::check_invariants(bool full_physical_check) const {
     for (size_t index = 0; index < free_segment_ids_.size(); ++index) {
         const uint32_t id = free_segment_ids_[index];
         if (id >= segment_count_ || membership[id] != 0) {
-            throw std::logic_error("free segment 容器含越界或重复 ID");
+            throw std::logic_error("Free-segment container has an out-of-range or duplicate ID");
         }
         membership[id] = 1;
         const SegmentMeta& segment = segments_[id];
@@ -127,19 +127,19 @@ void Simulator::check_invariants(bool full_physical_check) const {
             segment.valid_blocks != 0 ||
             segment.invalid_blocks != 0 ||
             segment.dirty_position != INVALID_SEGMENT) {
-            throw std::logic_error("free segment 状态或计数不为零");
+            throw std::logic_error("Free-segment state or counters are not zero");
         }
     }
 
     for (size_t index = 0; index < sealed_segment_ids_.size(); ++index) {
         const uint32_t id = sealed_segment_ids_[index];
         if (id >= segment_count_ || membership[id] != 0) {
-            throw std::logic_error("sealed segment 容器含越界或重复 ID");
+            throw std::logic_error("Sealed-segment container has an out-of-range or duplicate ID");
         }
         membership[id] = 2;
         const SegmentMeta& segment = segments_[id];
         if (segment.state != SegmentState::SEALED || segment.sealed_position != index) {
-            throw std::logic_error("sealed state/position 不一致");
+            throw std::logic_error("Inconsistent sealed state or position");
         }
 
     }
@@ -148,7 +148,7 @@ void Simulator::check_invariants(bool full_physical_check) const {
         const uint32_t id = dirty_segment_ids_[index];
         if (id >= segment_count_ || dirty_membership[id] != 0) {
             throw std::logic_error(
-                "dirty segment 容器含越界或重复 ID");
+                "Dirty-segment container has an out-of-range or duplicate ID");
         }
         dirty_membership[id] = 1;
         const SegmentMeta& segment = segments_[id];
@@ -156,7 +156,7 @@ void Simulator::check_invariants(bool full_physical_check) const {
             segment.invalid_blocks == 0 ||
             segment.dirty_position != index) {
             throw std::logic_error(
-                "dirty state/position 不一致");
+                "Inconsistent dirty state or position");
         }
     }
 
@@ -169,14 +169,14 @@ void Simulator::check_invariants(bool full_physical_check) const {
             continue;
         }
         if (id >= segment_count_ || membership[id] != 0) {
-            throw std::logic_error("open segment 容器含越界或重复 ID");
+            throw std::logic_error("Open-segment container has an out-of-range or duplicate ID");
         }
         membership[id] = 3;
         const SegmentMeta& segment = segments_[id];
         if (segment.state != SegmentState::OPEN ||
             segment.open_slot != slot ||
             segment.dirty_position != INVALID_SEGMENT) {
-            throw std::logic_error("open state/slot 不一致");
+            throw std::logic_error("Inconsistent open-segment state or slot");
         }
         if (segment.class_id !=
             group_manager_.class_for_frontier(static_cast<uint32_t>(slot))) {
@@ -188,7 +188,7 @@ void Simulator::check_invariants(bool full_physical_check) const {
     for (uint32_t id = 0; id < segment_count_; ++id) {
         const SegmentMeta& segment = segments_[id];
         if (membership[id] == 0) {
-            throw std::logic_error("segment 未出现在任一状态容器");
+            throw std::logic_error("Segment is missing from all state containers");
         }
         if (segment.state != SegmentState::FREE &&
             segment.used_blocks !=
@@ -197,7 +197,7 @@ void Simulator::check_invariants(bool full_physical_check) const {
                 "segment used != valid + invalid");
         }
         if (segment.used_blocks > config_.segment_size) {
-            throw std::logic_error("segment used 超过容量");
+            throw std::logic_error("Segment usage exceeds its capacity");
         }
         const bool should_be_dirty =
             segment.state == SegmentState::SEALED
@@ -206,7 +206,7 @@ void Simulator::check_invariants(bool full_physical_check) const {
             should_be_dirty !=
                    (segment.dirty_position != INVALID_SEGMENT)) {
             throw std::logic_error(
-                "dirty index 未精确覆盖含垃圾的 sealed segment");
+                "Dirty index does not exactly cover sealed segments containing invalid pages");
         }
 
         if (full_physical_check) {
@@ -224,14 +224,14 @@ void Simulator::check_invariants(bool full_physical_check) const {
                 }
                 if (metadata_pba(vba) != pba) {
                     throw std::logic_error(
-                        "physical used slot 未被 metadata 双向指回");
+                        "Used physical slot lacks a matching metadata back-reference");
                 }
                 ++slot_valid;
             }
             if (segment.state != SegmentState::FREE &&
                 (slot_valid != segment.valid_blocks || slot_invalid != segment.invalid_blocks)) {
                 throw std::logic_error(
-                    "physical slot valid/invalid 数与 segment 计数不一致");
+                    "Physical valid and invalid slot counts differ from segment counters");
             }
         }
         summed_valid += segment.valid_blocks;
@@ -247,7 +247,7 @@ void Simulator::check_invariants(bool full_physical_check) const {
         (sepgc_host_stream_appends_ !=
              prefill_writes_ + user_writes_ + migration_writes_ || sepgc_gc_stream_appends_ != gc_writes_)) {
         throw std::logic_error(
-            "SepGC Host/GC stream 写入计数与写入来源不一致");
+            "SepGC user and GC stream write counts differ from their write origins");
     }
 
     if (full_physical_check) {
@@ -258,7 +258,7 @@ void Simulator::check_invariants(bool full_physical_check) const {
                     if (vba == pending_rewrite_vba_) {
                         if (info.pba != INVALID_PBA) {
                             throw std::logic_error(
-                                "pending rewrite 仍持有有效 PBA");
+                                "Pending rewrite still holds a valid PBA");
                         }
                     } else {
                         validate_metadata_entry(vba, info.pba);
@@ -296,7 +296,7 @@ void Simulator::check_invariants(bool full_physical_check) const {
                     if (vba == pending_rewrite_vba_) {
                         if (info.pba != INVALID_PBA) {
                             throw std::logic_error(
-                                "pending rewrite 仍持有有效 PBA");
+                                "Pending rewrite still holds a valid PBA");
                         }
                     } else {
                         validate_metadata_entry(vba, info.pba);
@@ -305,7 +305,7 @@ void Simulator::check_invariants(bool full_physical_check) const {
                 });
         }
         if (visited_metadata != active_metadata_size()) {
-            throw std::logic_error("metadata iterator 数量不一致");
+            throw std::logic_error("Metadata iterator count is inconsistent");
         }
     }
     std::vector<uint8_t> sealed_classes;
@@ -321,7 +321,7 @@ void Simulator::validate_metadata_entry(
     uint64_t vba,
     uint64_t pba) const {
     if (pba == INVALID_PBA || pba >= physical_slots_.size()) {
-        throw std::logic_error("metadata PBA 无效或越界");
+        throw std::logic_error("Metadata PBA is invalid or out of range");
     }
     const uint32_t segment_id =
         static_cast<uint32_t>(pba / config_.segment_size);
@@ -330,10 +330,10 @@ void Simulator::validate_metadata_entry(
     const SegmentMeta& segment = segments_[segment_id];
     if (segment.state == SegmentState::FREE || offset >= segment.used_blocks) {
         throw std::logic_error(
-            "metadata PBA 未落在已使用的非 free slot");
+            "Metadata PBA does not reference a used, allocated slot");
     }
     if (physical_slots_[static_cast<size_t>(pba)] != vba) {
-        throw std::logic_error("metadata 与 physical slot VBA 不一致");
+        throw std::logic_error("Metadata VBA differs from the physical slot VBA");
     }
 }
 

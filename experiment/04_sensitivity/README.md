@@ -13,5 +13,4 @@ supplies the three role-completion curves.
 
 These WAF aggregates cover user-phase writes and exclude migration costs.
 The OP comparison uses a common available SSD subset, not a whole-cluster
-aggregate. The accepted single-column
-three-panel layout and shared legend row are preserved.
+aggregate.

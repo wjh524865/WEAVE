@@ -1,4 +1,4 @@
-"""Render supplied paper results while preserving data and accepted styling."""
+"""Render saved experimental results using the paper's figure style."""
 from __future__ import annotations
 
 import argparse

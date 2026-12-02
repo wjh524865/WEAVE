@@ -627,8 +627,8 @@ class CheckpointedSSDPool:
     ) -> dict[int, int] | None:
         """Recover exact per-SSD totals without reopening large checkpoints.
 
-        New snapshots persist the totals directly.  Existing EXP-0030 prefix
-        snapshots already retain the same authoritative simulator counters in
+        New snapshots persist the totals directly. Earlier prefix snapshots
+        already retain the same authoritative simulator counters in
         the final prefix epoch, so they can be reused without a format rewrite.
         Other legacy snapshots keep the old lazy checkpoint-inspection path.
         """

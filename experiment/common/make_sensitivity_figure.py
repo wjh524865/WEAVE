@@ -1,4 +1,4 @@
-"""Section 5.5: three sensitivity panels at the accepted single-column scale.
+"""Section 5.5: three sensitivity panels at single-column scale.
 
 Read the supplied aggregate CSVs unchanged. Panel (a) varies OP, (b) varies
 SSD-internal separation, and (c) varies the role-generation threshold.

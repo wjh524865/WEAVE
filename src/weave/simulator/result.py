@@ -8,10 +8,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 
-_WAF_RE = re.compile(r"写放大系数[：:]\s*([0-9]+(?:\.[0-9]+)?)")
-_HOST_WRITES_RE = re.compile(r"总写请求数[：:]\s*(\d+)")
-_MIGRATION_WRITES_RE = re.compile(r"迁移写操作数[：:]\s*(\d+)")
-_GC_WRITES_RE = re.compile(r"总GC写操作数[：:]\s*(\d+)")
+_WAF_RE = re.compile(r"Write amplification factor:\s*([0-9]+(?:\.[0-9]+)?)")
+_HOST_WRITES_RE = re.compile(r"User write blocks:\s*(\d+)")
+_MIGRATION_WRITES_RE = re.compile(r"Migration write blocks:\s*(\d+)")
+_GC_WRITES_RE = re.compile(r"GC write blocks:\s*(\d+)")
 _TIMING_RE = re.compile(r"^timing_json:\s*(\{.*\})$", re.MULTILINE)
 _FEATURE_RE = re.compile(
     r"^mixed_features_json:\s*(\{.*\})$",

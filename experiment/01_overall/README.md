@@ -7,7 +7,7 @@ python experiment/01_overall/plot.py
 Input: `results/paper/01_overall/data/`.
 Output: `results/reproduced/01_overall/figures/fig01-overall.{pdf,svg,png}`.
 
-`physical-write-by-epoch.csv` is the direct input. The supplied
+`physical-write-by-epoch.csv` is the direct input. The
 `extra-write-by-cycle.csv`, `extra-write-summary.csv`, and
 `cumulative-extra-write-savings.csv` are retained derived tables.
 
@@ -18,5 +18,5 @@ GC, direct migration copies, and migration-phase GC.
 
 Panels (a) and (b) compare reductions with Balance-only. Panel (c) measures
 cumulative savings against No migration, retaining initial negative savings
-and the accepted `+456.6 TiB` final annotation. All four supplied schemes are
+and the `+456.6 TiB` final annotation. The four schemes are
 retained: No migration, Balance-only, Curve-cluster, and Weave.

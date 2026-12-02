@@ -16,7 +16,7 @@ Output: five figures under `results/reproduced/02_mechanisms/figures/`.
 | Role stability | `role-formation-by-window.csv` |
 
 The shared loader cross-checks the complete input group, so retain all five
-direct input tables. `role-composition-plot-data.csv` is a supplied derived
+direct input tables. `role-composition-plot-data.csv` is a derived
 table preserved for inspection. The original component shares are used without
 normalizing them to 100%, interpolation, or smoothing. The WAF reference line
-uses the supplied Balance-only cluster mean.
+uses the Balance-only cluster mean.

@@ -1,4 +1,4 @@
-"""Checks that distinguish the manuscript's objectives from retired variants."""
+"""Check profile stability, migration objectives, and resource constraints."""
 import unittest
 
 import numpy as np

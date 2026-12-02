@@ -112,14 +112,14 @@ uint64_t Simulator::validate_batch_and_first_vba(
     uint64_t length) const {
     if (disk_num > MAX_DISK_NUM) {
         throw std::runtime_error(
-            "disk_num 超过 24-bit 安全范围（保留哈希表 sentinel）");
+            "disk_num exceeds the safe 24-bit range reserved by the hash-table sentinel");
     }
     if (length == 0) {
-        throw std::runtime_error("length_4k 必须大于 0");
+        throw std::runtime_error("length_4k must be positive");
     }
     if (lba >= LBA_LIMIT || length > LBA_LIMIT - lba) {
         throw std::runtime_error(
-            "lba_4k + length_4k 超过 40-bit（4PiB）LBA 范围");
+            "lba_4k + length_4k exceeds the 40-bit (4 PiB) LBA range");
     }
     return (disk_num << LBA_BITS) | lba;
 }
@@ -129,7 +129,7 @@ void Simulator::process_prefill_batch(
     uint64_t lba,
     uint64_t length) {
     if (measurement_phase_started_) {
-        throw std::runtime_error("M 之后不能再输入 P prefill");
+        throw std::runtime_error("P prefill records are not allowed after M");
     }
     prefill_protocol_seen_ = true;
     const std::chrono::steady_clock::time_point validation_started =
@@ -150,7 +150,7 @@ uint64_t Simulator::process_prefill_union_batch(
     uint64_t lba,
     uint64_t length) {
     if (measurement_phase_started_) {
-        throw std::runtime_error("M 之后不能再输入 prefill union");
+        throw std::runtime_error("Prefill union records are not allowed after M");
     }
     prefill_protocol_seen_ = true;
     const std::chrono::steady_clock::time_point validation_started =
@@ -190,12 +190,12 @@ void Simulator::begin_measurement(uint64_t expected_prefill_wss) {
     const std::chrono::steady_clock::time_point transition_started =
         std::chrono::steady_clock::now();
     if (measurement_phase_started_) {
-        throw std::runtime_error("M phase marker 只能出现一次");
+        throw std::runtime_error("The M phase marker may appear only once");
     }
     prefill_protocol_seen_ = true;
     if (prefill_writes_ != expected_prefill_wss || active_metadata_size() != expected_prefill_wss) {
         throw std::runtime_error(
-            "M expected_U 与实际 prefill 不一致: expected=" +
+            "M expected_U differs from the actual prefill: expected=" +
             std::to_string(expected_prefill_wss) +
             ", prefill_writes=" + std::to_string(prefill_writes_) +
             ", metadata_entries=" +
@@ -203,10 +203,10 @@ void Simulator::begin_measurement(uint64_t expected_prefill_wss) {
     }
     if (!dirty_segment_ids_.empty()) {
         throw std::logic_error(
-            "prefill unique 首写结束后不应存在 dirty segment");
+            "Dirty segments remain after unique-page prefill");
     }
     if (gc_count_ != 0 || gc_writes_ != 0 || in_gc_) {
-        throw std::logic_error("prefill phase 禁止触发或计入 GC");
+        throw std::logic_error("The prefill phase must not trigger or count GC");
     }
 
     if (adaptive_policy() && expected_prefill_wss != 0) {
@@ -214,7 +214,7 @@ void Simulator::begin_measurement(uint64_t expected_prefill_wss) {
     }
     if (free_segment_ids_.size() < gc_trigger_segments_) {
         throw std::runtime_error(
-            "prefill 后 free segments 低于 GC 单阈值: free=" +
+            "Free segments after prefill are below the GC threshold: free=" +
             std::to_string(free_segment_ids_.size()) +
             ", threshold=" + std::to_string(gc_trigger_segments_));
     }
@@ -229,7 +229,7 @@ void Simulator::process_measurement_batch(
     uint64_t lba,
     uint64_t length) {
     if (!measurement_phase_started_) {
-        throw std::runtime_error("W measurement 必须出现在 M marker 之后");
+        throw std::runtime_error("W measurement records must follow the M marker");
     }
     const std::chrono::steady_clock::time_point validation_started =
         std::chrono::steady_clock::now();
@@ -297,7 +297,7 @@ void Simulator::finish_external_invalidation_batch() {
 void Simulator::finish_and_print() {
     if (prefill_protocol_seen_ && !measurement_phase_started_) {
         throw std::runtime_error(
-            "prefill phase 缺少 M expected_U marker");
+            "The prefill phase is missing an M expected_U marker");
     }
     check_invariants(config_.check_invariants);
     if (ru_diagnostics_) {
@@ -335,7 +335,7 @@ void Simulator::finish_and_print() {
     const uint64_t map_bytes = active_metadata_bytes();
     const size_t map_capacity = active_metadata_capacity();
 
-    std::cout << "\n=== 分析结果 ===\n";
+    std::cout << "\n=== Simulation results ===\n";
     std::cout << "prefill_writes: " << prefill_writes_ << "\n";
     std::cout << "prefill_expected_wss: " << expected_prefill_wss_
               << "\n";
@@ -356,15 +356,15 @@ void Simulator::finish_and_print() {
         std::cout << "minos_active_frontiers: "
                   << group_manager_.active_frontiers() << "\n";
     }
-    std::cout << "总写请求数: " << user_writes_ << "\n";
-    std::cout << "迁移写操作数: " << migration_writes_ << "\n";
-    std::cout << "总GC写操作数: " << gc_writes_ << "\n";
-    std::cout << "外部失效页数: " << invalidated_pages_ << "\n";
-    std::cout << "累计物理写页数: "
+    std::cout << "User write blocks: " << user_writes_ << "\n";
+    std::cout << "Migration write blocks: " << migration_writes_ << "\n";
+    std::cout << "GC write blocks: " << gc_writes_ << "\n";
+    std::cout << "Externally invalidated pages: " << invalidated_pages_ << "\n";
+    std::cout << "Total physical write blocks: "
               << user_writes_ + migration_writes_ + gc_writes_ << "\n";
     std::cout << std::fixed << std::setprecision(6);
-    std::cout << "写放大系数: " << waf << "\n";
-    std::cout << "总GC次数: " << gc_count_ << "\n";
+    std::cout << "Write amplification factor: " << waf << "\n";
+    std::cout << "GC invocations: " << gc_count_ << "\n";
     std::cout << "trigger_checks: " << trigger_checks_ << "\n";
     std::cout << "deferred_gc_checks: " << deferred_gc_checks_
               << "\n";
@@ -428,26 +428,26 @@ void Simulator::finish_and_print() {
 void Simulator::validate_config_and_initialize() {
     if (config_.block_size != 4096) {
         throw std::invalid_argument(
-            "地址单位固定为 4KiB，"
-            "--logical-block-size-bytes 必须为 4096");
+            "The address unit is fixed at 4 KiB; "
+            "--logical-block-size-bytes must be 4096");
     }
     if (config_.segment_size == 0 || config_.ssd_capacity == 0) {
-        throw std::invalid_argument("segment size 和 SSD capacity 必须大于 0");
+        throw std::invalid_argument("Segment size and SSD capacity must be positive");
     }
     if (config_.ssd_capacity % config_.segment_size != 0) {
         throw std::invalid_argument(
-            "--physical-capacity-blocks 必须是 "
-            "--segment-size-blocks 的整数倍");
+            "--physical-capacity-blocks must be "
+            "an integer multiple of --segment-size-blocks");
     }
     if (config_.ssd_capacity >
         static_cast<uint64_t>(std::numeric_limits<size_t>::max())) {
         throw std::invalid_argument(
-            "--physical-capacity-blocks 超出本机 size_t 可寻址范围");
+            "--physical-capacity-blocks exceeds the local size_t range");
     }
     const uint64_t segment_count =
         config_.ssd_capacity / config_.segment_size;
     if (segment_count == 0 || segment_count >= std::numeric_limits<uint32_t>::max()) {
-        throw std::invalid_argument("segment 数量超出 uint32 范围");
+        throw std::invalid_argument("Segment count exceeds the uint32 range");
     }
     segment_count_ = static_cast<uint32_t>(segment_count);
 
@@ -479,7 +479,7 @@ void Simulator::validate_config_and_initialize() {
         group_manager_.configure(frontier_classes);
     }
     if (open_stream_count_ == 0 || open_stream_count_ >= segment_count_) {
-        throw std::invalid_argument("open segment 数量必须小于总 segment 数");
+        throw std::invalid_argument("Open-segment count must be smaller than the total segment count");
     }
     migration_reserve_segments_ =
         std::min<uint64_t>(
@@ -497,9 +497,9 @@ void Simulator::validate_config_and_initialize() {
         std::max(percent_trigger_segments_, hard_trigger_floor);
     if (config_.gc_trigger_segments != 0 && config_.gc_trigger_segments < hard_trigger_floor) {
         throw std::invalid_argument(
-            "--gc-trigger-free-segments 至少应为 "
+            "--gc-trigger-free-segments must be at least "
             "max(open_streams, min(open_streams, segment_size) + 1)；"
-            "否则不能同时满足 open-stream 硬水位与 victim 搬迁空间");
+            "to satisfy both open-stream and victim-copy space requirements");
     }
     gc_trigger_segments_ =
         config_.gc_trigger_segments == 0
@@ -511,7 +511,7 @@ void Simulator::validate_config_and_initialize() {
         static_cast<uint64_t>(segment_count_) - open_stream_count_;
     if (gc_trigger_segments_ >= segments_after_open) {
         throw std::invalid_argument(
-            "总 segment 不足：需要 total_segments >= "
+            "Insufficient segments: requires total_segments >= "
             "open_streams + gc_trigger_free_segments + 1");
     }
     wss_safety_reserve_segments_ =
@@ -618,10 +618,10 @@ uint64_t Simulator::segment_base(uint32_t segment_id) const {
 
 void Simulator::open_new_segment(uint32_t open_slot) {
     if (open_slot >= open_segment_ids_.size()) {
-        throw std::logic_error("open slot 越界");
+        throw std::logic_error("Open slot is out of range");
     }
     if (open_segment_ids_[open_slot] != INVALID_SEGMENT) {
-        throw std::logic_error("尝试覆盖仍在使用的 open slot");
+        throw std::logic_error("Attempted to overwrite an occupied open slot");
     }
     if (!group_manager_.frontier_active(open_slot)) {
         throw std::logic_error("cannot open an inactive group frontier");
@@ -629,7 +629,7 @@ void Simulator::open_new_segment(uint32_t open_slot) {
     if (free_segment_ids_.empty()) {
 
         throw std::runtime_error(
-            "无 free segment 可恢复 open stream；GC 水位或容量不足");
+            "No free segment can restore the open stream; GC headroom or capacity is insufficient");
     }
     const uint32_t segment_id = free_segment_ids_.back();
     free_segment_ids_.pop_back();
@@ -640,7 +640,7 @@ void Simulator::open_new_segment(uint32_t open_slot) {
         segment.used_blocks != 0 ||
         segment.valid_blocks != 0 ||
         segment.invalid_blocks != 0) {
-        throw std::logic_error("free segment 元数据不干净");
+        throw std::logic_error("Free-segment metadata is not empty");
     }
     segment.state = SegmentState::OPEN;
     segment.open_slot = open_slot;
@@ -666,15 +666,15 @@ void Simulator::seal_open_segment(
     uint32_t open_slot,
     bool schedule_gc) {
     if (open_slot >= open_segment_ids_.size()) {
-        throw std::logic_error("seal open slot 越界");
+        throw std::logic_error("Open slot to seal is out of range");
     }
     const uint32_t segment_id = open_segment_ids_[open_slot];
     if (segment_id == INVALID_SEGMENT) {
-        throw std::logic_error("seal 时 open slot 为空");
+        throw std::logic_error("Open slot is empty when sealing");
     }
     SegmentMeta& segment = segments_[segment_id];
     if (segment.state != SegmentState::OPEN || segment.used_blocks != config_.segment_size) {
-        throw std::logic_error("只允许封存已写满的 open segment");
+        throw std::logic_error("Only full open segments may be sealed");
     }
     segment.state = SegmentState::SEALED;
     segment.open_slot = INVALID_SLOT;
@@ -710,15 +710,15 @@ uint64_t Simulator::append_to_open(
     uint64_t vba,
     bool schedule_gc_after_seal) {
     if (open_slot >= open_segment_ids_.size()) {
-        throw std::logic_error("placement 返回非法 open slot");
+        throw std::logic_error("Placement returned an invalid open slot");
     }
     const uint32_t segment_id = open_segment_ids_[open_slot];
     if (segment_id == INVALID_SEGMENT) {
-        throw std::runtime_error("目标 class/stream 没有 open segment");
+        throw std::runtime_error("Target class or stream has no open segment");
     }
     SegmentMeta& segment = segments_[segment_id];
     if (segment.state != SegmentState::OPEN || segment.used_blocks >= config_.segment_size) {
-        throw std::logic_error("目标 segment 不可写");
+        throw std::logic_error("Target segment is not writable");
     }
     const uint32_t offset = segment.used_blocks;
     const uint64_t pba = segment_base(segment_id) + offset;
@@ -739,7 +739,7 @@ uint64_t Simulator::append_to_open(
         } else if (open_slot == 1) {
             ++sepgc_gc_stream_appends_;
         } else {
-            throw std::logic_error("SepGC placement 返回非法 stream");
+            throw std::logic_error("SepGC placement returned an invalid stream");
         }
     }
 
@@ -765,13 +765,13 @@ bool Simulator::invalidate_old_location(
         return false;
     }
     if (old_pba >= physical_slots_.size() || physical_slots_[static_cast<size_t>(old_pba)] != vba) {
-        throw std::logic_error("VBA->PBA 与物理 slot 反向映射不一致");
+        throw std::logic_error("VBA-to-PBA mapping differs from the physical-slot reverse mapping");
     }
     const uint32_t segment_id =
         static_cast<uint32_t>(old_pba / config_.segment_size);
     SegmentMeta& segment = segments_[segment_id];
     if (segment.state == SegmentState::FREE || segment.valid_blocks == 0) {
-        throw std::logic_error("尝试失效 free segment 或零有效块");
+        throw std::logic_error("Attempted to invalidate a free segment or a segment with no valid blocks");
     }
     physical_slots_[static_cast<size_t>(old_pba)] = INVALID_VBA;
     --segment.valid_blocks;
@@ -824,7 +824,7 @@ uint32_t Simulator::select_sepbit_gc_slot(
     uint64_t vba,
     const SepBITBlockInfo& info) const {
     if (info.pba == INVALID_PBA || info.pba >= physical_slots_.size()) {
-        throw std::logic_error("SepBIT GC 缺少有效旧 PBA");
+        throw std::logic_error("SepBIT GC is missing a valid previous PBA");
     }
     const uint32_t origin_segment =
         static_cast<uint32_t>(info.pba / config_.segment_size);
@@ -852,11 +852,11 @@ bool Simulator::metadata_contains(uint64_t vba) const {
 void Simulator::enforce_wss_admission(uint64_t vba) const {
     if (active_metadata_size() >= max_admissible_wss_blocks_ && !metadata_contains(vba)) {
         throw std::runtime_error(
-            "精确 WSS 超过安全逻辑容量：当前 unique VBA=" +
+            "Exact WSS exceeds safe logical capacity: current unique VBA=" +
             std::to_string(active_metadata_size()) +
-            "，新增后将超过 max_admissible_wss_blocks=" +
+            "; inserting another page would exceed max_admissible_wss_blocks=" +
             std::to_string(max_admissible_wss_blocks_) +
-            "；模拟器要求 WSS + (open_streams + "
+            "; the simulator requires WSS + (open_streams + "
             "gc_trigger_free_segments) * segment_size "
             "<= ssd_capacity");
     }
@@ -868,11 +868,11 @@ void Simulator::enforce_deferred_host_seal_safety(
         return;
     }
     if (open_slot >= open_segment_ids_.size()) {
-        throw std::logic_error("deferred GC 检查发现 open slot 越界");
+        throw std::logic_error("Deferred GC found an out-of-range open slot");
     }
     const uint32_t segment_id = open_segment_ids_[open_slot];
     if (segment_id == INVALID_SEGMENT) {
-        throw std::logic_error("deferred GC 检查发现缺失 open segment");
+        throw std::logic_error("Deferred GC found a missing open segment");
     }
     const SegmentMeta& segment = segments_[segment_id];
     const bool next_write_seals =
@@ -882,8 +882,8 @@ void Simulator::enforce_deferred_host_seal_safety(
 
     if (next_write_seals && free_segment_ids_.size() <= deferred_seal_floor) {
         std::string detail =
-            "GC 单阈值尚未恢复且当前写将封存 open segment；"
-            "拒绝把 free segments 降到封存安全线以下: free=" +
+            "The GC threshold has not been restored and the current write would seal an open segment; "
+            "refusing to reduce free segments below the safe sealing threshold: free=" +
             std::to_string(free_segment_ids_.size()) +
             ", seal_floor=" +
             std::to_string(deferred_seal_floor);
@@ -906,7 +906,7 @@ void Simulator::process_prefill_write(uint64_t vba) {
         open_slot = select_sepbit_user_slot(info);
         if (open_slot != 1 || info.pba != INVALID_PBA) {
             throw std::logic_error(
-                "SepBIT prefill 首写必须进入 class 2");
+                "SepBIT prefill first writes must enter class 2");
         }
         ++sepbit_first_write_class2_count_;
         new_pba = append_to_open(open_slot, vba, false);
@@ -928,7 +928,7 @@ void Simulator::process_prefill_write(uint64_t vba) {
         BasicBlockInfo& info = basic_metadata_[vba];
         note_metadata_capacity_change();
         if (info.pba != INVALID_PBA) {
-            throw std::logic_error("prefill 首写意外持有旧 PBA");
+            throw std::logic_error("A prefill first write unexpectedly holds a previous PBA");
         }
         open_slot = select_basic_user_open_slot(vba);
         new_pba = append_to_open(open_slot, vba, false);
@@ -944,7 +944,7 @@ void Simulator::process_prefill_write(uint64_t vba) {
 void Simulator::process_user_write(uint64_t vba) {
     if (!metadata_contains(vba)) {
         throw std::runtime_error(
-            "W measurement 访问了未预填 VBA=" +
+            "W measurement accessed an unfilled VBA=" +
             std::to_string(vba));
     }
     process_online_write(vba, false);
@@ -1107,11 +1107,11 @@ void Simulator::migrate_gc_block(uint64_t vba, uint64_t old_pba) {
     if (config_.placement == PlacementKind::SEPBIT) {
         SepBITBlockInfo* info = sepbit_metadata_.find(vba);
         if (info == NULL) {
-            throw std::logic_error("GC VBA 不存在于 SepBIT metadata");
+            throw std::logic_error("GC VBA is missing from SepBIT metadata");
         }
         if (info->pba != old_pba) {
             throw std::logic_error(
-                "GC 发现非空 slot 未被 SepBIT metadata 指回");
+                "GC found a nonempty slot without a SepBIT metadata back-reference");
         }
         open_slot = select_sepbit_gc_slot(vba, *info);
         new_pba = append_to_open(open_slot, vba, false);
@@ -1131,11 +1131,11 @@ void Simulator::migrate_gc_block(uint64_t vba, uint64_t old_pba) {
     } else {
         BasicBlockInfo* info = basic_metadata_.find(vba);
         if (info == NULL) {
-            throw std::logic_error("GC VBA 不存在于 metadata");
+            throw std::logic_error("GC VBA is missing from metadata");
         }
         if (info->pba != old_pba) {
             throw std::logic_error(
-                "GC 发现非空 slot 未被 metadata 指回");
+                "GC found a nonempty slot without a metadata back-reference");
         }
         open_slot = select_basic_gc_open_slot(vba);
         new_pba = append_to_open(open_slot, vba, false);

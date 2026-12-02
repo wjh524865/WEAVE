@@ -1,8 +1,8 @@
 # Paper Figures
 
 The plotting modules read the supplied experiment-result CSVs under
-`results/paper/` and redraw the nine accepted experimental figures.
-They preserve the original numerical calculations, font, colors, and layout.
+`results/paper/` and redraw the nine experimental figures.
+They use the paper's numerical calculations, font, colors, and layout.
 Generated figures are not checked into the repository.
 This command redraws saved results; it does not rerun the trace simulations.
 
@@ -27,8 +27,8 @@ python experiment/reproduce_all.py --font-dir /path/to/arial --output-dir /path/
 
 ## Figure Index
 
-Numbers below follow the supplied plotting package; manuscript numbering can
-change when earlier figures are added or removed.
+Plot numbers below identify outputs from these scripts rather than figures
+elsewhere in the paper.
 
 | Bundle figure | Experiment | Content | Output stem |
 | --- | --- | --- | --- |

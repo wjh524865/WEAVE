@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""在线特征累加器 + BIT CDF + 单段特征提取。"""
+"""Online feature accumulation, BIT distributions, and Segment extraction."""
 from __future__ import annotations
 import hashlib, math, struct
 from copy import deepcopy
@@ -13,7 +13,7 @@ from weave.features.profile import NORMALIZER, PROFILE_SCHEMA, SegmentProfile
 from weave.features.prefill import AnalysisStreamFingerprint, PrefillExtent, prefill_index_path_for_temp, write_prefill_index
 
 class HyperLogLog:
-    """极简 HyperLogLog，b=12 → 4096 registers → ~2KB/段，误差~2%。"""
+    """Compact HyperLogLog counter with 4096 registers by default."""
 
     def __init__(self, b: int = 12):
         self.m = 1 << b
@@ -33,7 +33,7 @@ class HyperLogLog:
     def count(self) -> int:
         z = sum(2.0 ** -r for r in self.registers)
         raw = self.alpha * self.m * self.m / z
-        # 小范围修正
+        # Small-range correction.
         if raw <= 2.5 * self.m:
             zeros = sum(1 for r in self.registers if r == 0)
             if zeros > 0:
@@ -44,14 +44,14 @@ class HyperLogLog:
 
 
 # ============================================================================
-# WindowCounter — 滑窗写块计数（→ o_ij + burst_factor）
+# WindowCounter: write counts per time window and burst factor.
 # ============================================================================
 
 @dataclass
 class WindowCounter:
     """
-    在线累加每窗口的写块数。统一 base_ts 保证多段窗口对齐。
-    若指定 num_windows 则预分配固定窗口数，使所有段输出等长。
+    Accumulate written blocks per window using a shared timestamp origin.
+    A fixed num_windows gives every Segment an equally sized output array.
     """
 
     window_seconds: int = 3600
@@ -65,7 +65,7 @@ class WindowCounter:
 
     def add(self, timestamp: datetime, blocks: int) -> None:
         if self.base_ts is None:
-            raise ValueError("WindowCounter 必须设置 base_ts")
+            raise ValueError("WindowCounter requires base_ts")
         idx = int((timestamp.timestamp() - self.base_ts) / self.window_seconds)
         if idx < 0 or (self.num_windows > 0 and idx >= self.num_windows):
             return
@@ -75,7 +75,7 @@ class WindowCounter:
 
     def add_unix(self, ts: float, blocks: int) -> None:
         if self.base_ts is None:
-            raise ValueError("WindowCounter 必须设置 base_ts")
+            raise ValueError("WindowCounter requires base_ts")
         idx = int((ts - self.base_ts) / self.window_seconds)
         if idx < 0 or (self.num_windows > 0 and idx >= self.num_windows):
             return
@@ -100,12 +100,12 @@ class WindowCounter:
 
 
 # ============================================================================
-# OnlineStats — 空间类特征
+# OnlineStats: spatial access features.
 # ============================================================================
 
 @dataclass
 class OnlineStats:
-    """在线累加请求大小、顺序比、LBA 跨度。"""
+    """Accumulate request sizes, sequential access ratio, and LBA span."""
 
     _count: int = 0
     _total_blocks: int = 0
@@ -142,12 +142,12 @@ class OnlineStats:
 
 
 # ============================================================================
-# BITCollector — 单段 BIT CDF
+# BITCollector: per-Segment BIT distribution.
 # ============================================================================
 
 @dataclass
 class BITCollector:
-    """读 temp 文件，追踪 VBA → 块级索引，产出 BIT CDF + 精确 WSS。"""
+    """Track VBA write positions to compute BIT distributions and exact WSS."""
 
     invalidation_times: List[int] = field(default_factory=list)
     _last_access_by_disk: Dict[str, Dict[int, int]] = field(
@@ -166,7 +166,7 @@ class BITCollector:
 
     @property
     def unique_vbas(self) -> int:
-        """BIT 哈希表已追踪所有 VBA，精确 WSS 零额外成本。"""
+        """Return exact WSS using the VBA keys already tracked for BIT."""
         return sum(
             len(disk_accesses)
             for disk_accesses in self._last_access_by_disk.values()
@@ -195,7 +195,7 @@ class BITCollector:
                 yield PrefillExtent(disk_id, extent_start, extent_length)
 
     def bit_cdf(self, quantiles: int = 500) -> Tuple[List[int], List[float]]:
-        """返回 (invalidation_times, cumulative_probabilities) 各 quantiles 点。"""
+        """Return invalidation times and cumulative probabilities at quantiles."""
         if not self.invalidation_times:
             return [], []
         sorted_times = sorted(self.invalidation_times)
@@ -211,12 +211,11 @@ class BITCollector:
 
     def bit_decile_means(self, buckets: int = 10) -> List[float]:
         """
-        BIT 分布的定长指纹：排序后等频分成 buckets 桶，返回每桶 BIT 均值。
+        Return a fixed-length BIT fingerprint using equal-frequency buckets.
 
-        为什么用等频分桶均值而非 1D k-means：得到的是定长(=buckets)、单调递增、
-        逐分位对齐的向量，两段可直接逐元素算距离来度量「失效时间尺度差」，
-        供后续「同质 BIT 聚类」按尺度比较使用；且无随机性、可复现。
-        输入为内禀 BIT（block_index 差值，单段可测、与共置无关，遵循 ADR-0001）。
+        Sorted bucket means form a deterministic, nondecreasing vector whose
+        corresponding quantiles can be compared across Segments. BIT uses
+        differences in the Segment's own write positions, independent of placement.
         """
         if not self.invalidation_times:
             return []
@@ -229,7 +228,7 @@ class BITCollector:
             if hi > lo:
                 means.append(sum(s[lo:hi]) / (hi - lo))
             else:
-                # 数据点少于 buckets：空桶用最近的边界值填充，保证输出定长
+                # Fill empty buckets with the nearest value to keep a fixed length.
                 means.append(float(s[min(lo, n - 1)]))
         return means
 
@@ -246,10 +245,10 @@ def extract_segment_profile(
     time_end: Optional[str] = None,
 ) -> SegmentProfile:
     """
-    读一个 temp 文件，全量提取特征。
+    Extract features from one preprocessed trace file.
 
-    time_start / time_end: 统一时间范围 (ISO 字符串, 如 '2026-03-30 09:00:00')。
-    范围外的请求被忽略；范围内但早于 time_start 的窗口不计入 WindowCounter。
+    time_start and time_end are ISO timestamps defining a shared analysis range.
+    Requests outside that range are excluded from feature accumulation.
     """
     from datetime import datetime as dt
 
@@ -377,5 +376,5 @@ def extract_segment_profile(
 
 
 # ============================================================================
-# extract_mixed_features — 混合负载特征（不进入模拟器）
+# extract_mixed_features: combined-workload features without SSD simulation.
 # ============================================================================

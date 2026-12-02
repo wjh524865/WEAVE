@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SegmentProfile 特征向量 + YAML 持久化 + 批量提取。"""
+"""Segment feature vectors, YAML persistence, and batch extraction."""
 from __future__ import annotations
 from dataclasses import dataclass, field
 import os
@@ -11,9 +11,9 @@ import yaml
 PROFILE_SCHEMA = "wasp-profile-v3"
 NORMALIZER = "touched-page-4k-v1"
 
-# 生命周期坐标：BIT 指纹的横轴单位。`own_write` 为该分段自身写入块数（extractor
-# 原始计量），`wall_clock` 为秒。两者互为线性换算，但换算因子是分段相关的自身
-# 写速率，因此分别回答“内禀覆盖距离是否相似”和“墙上失效时间是否相似”。
+# BIT coordinates use either a Segment's own written-block count or seconds.
+# Conversion depends on the Segment's write rate, so write-distance similarity
+# and wall-clock lifespan similarity are distinct comparisons.
 LIFECYCLE_COORDINATE_OWN_WRITE = "own_write"
 # Historical ``wall_clock`` artifacts use own-write BIT divided by the
 # Segment's average write rate.  Keep that stable name for the approximation
@@ -29,11 +29,11 @@ LIFECYCLE_COORDINATES = (
 
 @dataclass
 class SegmentProfile:
-    """单个分段的全量特征。"""
+    """Feature values and preprocessing metadata for one Segment."""
 
     segment_id: str = ""
 
-    # 强度类
+    # Write intensity.
     total_writes: int = 0
     write_blocks: int = 0
     time_span_seconds: float = 0.0
@@ -41,15 +41,15 @@ class SegmentProfile:
     read_write_ratio: float = 0.0
     burst_factor: float = 0.0
 
-    # 空间类
+    # Spatial access features.
     avg_request_size_blocks: float = 0.0
     sequential_ratio: float = 0.0
     lba_span_blocks: int = 0
 
-    # 时间类（窗口写计数）
+    # Temporal features: per-window write counts.
     window_size_seconds: int = 3600
     write_counts_per_window: List[int] = field(default_factory=list)
-    # 窗口数组的全局对齐契约；相同长度不代表相同时间区间。
+    # Equal array lengths do not imply equal time ranges; retain the origin.
     window_base_ts: float = 0.0
     analysis_time_start: str = ""
     analysis_time_end: str = ""
@@ -61,19 +61,19 @@ class SegmentProfile:
     bit_quantiles: int = 500
     bit_invalidation_times: List[int] = field(default_factory=list)
     bit_cdf_probs: List[float] = field(default_factory=list)
-    # BIT 分布定长指纹：等频分桶均值，供同质 BIT 聚类按尺度比较
+    # Fixed-length BIT fingerprint using equal-frequency bucket means.
     bit_decile_buckets: int = 10
     bit_decile_means: List[float] = field(default_factory=list)
     # Timestamp-derived overwrite intervals. Offline v3 profiles may omit it;
     # the online profiler fills it when real wall-clock samples are available.
     real_wall_clock_bit_decile_means: List[float] = field(default_factory=list)
 
-    # 活跃时间窗诊断：段在 trace 中首/末请求的真实墙上时间戳（绝对，秒）
-    # 用于共置/同质聚类实验前判断候选段时间窗是否重叠，避免时间错开导致的假阴性
+    # First and last request timestamps in absolute seconds.
+    # Overlap determines whether merged Segments are active concurrently.
     active_first_ts: float = 0.0
     active_last_ts: float = 0.0
 
-    # 元数据（方便追溯）
+    # Preprocessing metadata.
     source_temp: str = ""
     block_size_bytes: int = 4096
     chunk_size_blocks: int = 256
@@ -103,15 +103,12 @@ class SegmentProfile:
         self,
         coordinate: str = LIFECYCLE_COORDINATE_OWN_WRITE,
     ) -> List[float]:
-        """按指定生命周期坐标返回 BIT 指纹。
+        """Return the BIT fingerprint in the requested lifespan coordinate.
 
-        `own_write` 是 extractor 的原始计量：两次覆盖写之间**该分段自己**写了
-        多少块。它与共置无关，并把墙上写速率从覆盖模式中解耦；按 GLOSSARY 的
-        “内禀 BIT”定义，可直接比较不同分段的自身写量失效距离。
-
-        `wall_clock` 除以自身平均写速率换算成秒，回答墙上失效时间是否相似；它会
-        同时包含覆盖模式与该分段的写入强度。写速率不可用时 fail-fast，不静默退回
-        自身写坐标，否则两种问题的结果会被混进同一批实验。
+        own_write counts blocks written by this Segment between overwrites,
+        independently of placement. wall_clock divides those distances by the
+        Segment's average write rate to approximate elapsed seconds. A missing
+        write rate is an error rather than a reason to mix coordinate systems.
         """
         if coordinate == LIFECYCLE_COORDINATE_OWN_WRITE:
             return list(self.bit_decile_means)
@@ -236,12 +233,10 @@ class SegmentProfile:
         )
 
     def time_overlap_ratio(self, other: "SegmentProfile") -> float:
-        """与另一段活跃时间窗的重叠比例（相对较短段的活跃跨度）。
+        """Return active-window overlap relative to the shorter active span.
 
-        共置/同质聚类实验前的体检指标：物理流由 merge 按真实 timestamp 交错，
-        若两段时间窗错开（返回 ≈0），合成流里几乎不交错 → 放置/共置影响消失，
-        此时不应将这对段用于验证共置效应，否则会得到假阴性（见 wasp-pipeline.impl §3.7）。
-        缺失时间戳（任一段窗为空）时保守返回 0.0。
+        Segments with disjoint windows do not interleave when merged by their
+        request timestamps. Missing timestamps conservatively yield zero.
         """
         a0, a1 = self.active_first_ts, self.active_last_ts
         b0, b1 = other.active_first_ts, other.active_last_ts
@@ -258,7 +253,7 @@ def save_profile_yaml(
     profiles: List[SegmentProfile],
     output_path: Path | str,
 ) -> None:
-    """将多段 profile 写入单个 YAML，键为 segment_id。"""
+    """Write Segment profiles to one YAML file, keyed by segment_id."""
     contracts = {
         (
             profile.profile_schema_version,
@@ -269,7 +264,7 @@ def save_profile_yaml(
         for profile in profiles
     }
     if len(contracts) > 1:
-        raise ValueError("一个 profile.yaml 不能混合不同的数据契约")
+        raise ValueError("A profile.yaml file cannot mix preprocessing contracts")
     if profiles:
         profile = profiles[0]
         data = {
@@ -292,7 +287,7 @@ def save_profile_yaml(
         }
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    # Worker 可能在写 profile 时被中断；同目录原子替换避免续跑读到半个 YAML。
+    # Replace atomically so interrupted workers cannot leave a partial YAML file.
     temporary_path = output_path.with_name(
         f".{output_path.name}.{os.getpid()}.tmp"
     )
@@ -309,7 +304,7 @@ def save_profile_yaml(
 
 
 def load_profile_yaml(profile_path: Path | str) -> Dict[str, SegmentProfile]:
-    """读取 profile.yaml，返回 {segment_id: SegmentProfile}。"""
+    """Read profile.yaml and return SegmentProfile objects keyed by Segment ID."""
     profile_path = Path(profile_path)
     if not profile_path.exists():
         return {}
@@ -348,20 +343,20 @@ def load_profile_yaml(profile_path: Path | str) -> Dict[str, SegmentProfile]:
 
 
 def get_profile_for_volume(volume_dir: Path | str) -> Dict[str, SegmentProfile]:
-    """从 volume preprocessed 目录加载 profile。"""
+    """Load profiles from a volume's preprocessed directory."""
     return load_profile_yaml(Path(volume_dir) / "profile.yaml")
 
 
 # ============================================================================
-# 批量提取：preprocessed 目录下所有 temp 文件
+# Batch extraction from preprocessed trace files.
 # ============================================================================
 
 
 
 def find_segment_temp_files(preprocessed_dir: Path | str) -> Dict[Path, List[Path]]:
     """
-    扫描 preprocessed 目录，返回 {volume_dir: [seg_temp_paths]}。
-    每个 volume 子目录包含 seg_*.tmp 和可选的 profile.yaml。
+    Return preprocessed Segment trace files grouped by volume directory.
+    Each volume directory contains seg_*.tmp files and an optional profile.yaml.
     """
     root = Path(preprocessed_dir)
     result: Dict[Path, List[Path]] = {}
@@ -387,18 +382,18 @@ def batch_extract_profiles(
     time_end: Optional[str] = None,
 ) -> Dict[Path, List[SegmentProfile]]:
     """
-    批量提取 preprocessed 目录下所有 Volume 的所有分段特征。
-    返回 {volume_dir: [SegmentProfile, ...]}。
+    Extract Segment profiles for each volume in the preprocessed directory.
+    Return lists of SegmentProfile objects keyed by volume directory.
     """
     vol_temps = find_segment_temp_files(preprocessed_dir)
     all_profiles: Dict[Path, List[SegmentProfile]] = {}
 
-    from weave.features.extractor import extract_segment_profile  # 惰性导入避免循环依赖
+    from weave.features.extractor import extract_segment_profile  # Avoid circular imports.
 
     for vol_dir, temp_list in vol_temps.items():
         profiles = []
         for tmp in temp_list:
-            print(f"  提取 {tmp.name} ...")
+            print(f"  Extracting {tmp.name} ...")
             profile = extract_segment_profile(
                 tmp, window_seconds=window_seconds,
                 bit_quantiles=bit_quantiles,
@@ -410,7 +405,7 @@ def batch_extract_profiles(
 
         yaml_path = vol_dir / "profile.yaml"
         save_profile_yaml(profiles, yaml_path)
-        print(f"  → {yaml_path} ({len(profiles)} 段)")
+        print(f"  -> {yaml_path} ({len(profiles)} Segments)")
         all_profiles[vol_dir] = profiles
 
     return all_profiles

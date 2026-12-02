@@ -207,8 +207,8 @@ class ComponentPlacementProblem:
 class AffinityPlacementProblem(ComponentPlacementProblem):
     """Current contract: pool bounds follow SSD bounds; no extra pool quotas.
 
-    The base narrow-pool formulation remains only for registered EXP-0030
-    construction comparisons. It is not used by the online affinity planner.
+    The base class supports explicit pool quotas. The online affinity planner
+    derives pool bounds from the per-SSD resource bounds instead.
     """
 
     def pool_bands(self):

@@ -76,17 +76,17 @@ uint64_t parse_u64_argument(const std::string& name, const char* value) {
     std::string text(value);
     if (text.empty() || text[0] == '-') {
         throw std::invalid_argument(
-            "参数 " + name + " 不是有效的非负整数: " + text);
+            "Argument " + name + " is not a valid nonnegative integer: " + text);
     }
     size_t parsed = 0;
     uint64_t result = 0;
     try {
         result = std::stoull(text, &parsed);
     } catch (const std::exception&) {
-        throw std::invalid_argument("参数 " + name + " 不是有效的非负整数: " + text);
+        throw std::invalid_argument("Argument " + name + " is not a valid nonnegative integer: " + text);
     }
     if (parsed != text.size()) {
-        throw std::invalid_argument("参数 " + name + " 不是有效的非负整数: " + text);
+        throw std::invalid_argument("Argument " + name + " is not a valid nonnegative integer: " + text);
     }
     return result;
 }
@@ -148,71 +148,71 @@ Config parse_arguments(int argc, char* argv[]) {
             config.replay_manifest = argv[++index];
             if (config.replay_manifest.empty()) {
                 throw std::invalid_argument(
-                    "--replay-manifest 不能为空");
+                    "--replay-manifest must not be empty");
             }
         } else if (index + 1 < argc && arg == "--event-file") {
             config.event_files.push_back(argv[++index]);
             if (config.event_files.back().empty()) {
-                throw std::invalid_argument("--event-file 不能为空");
+                throw std::invalid_argument("--event-file must not be empty");
             }
         } else if (index + 1 < argc && arg == "--checkpoint-in") {
             config.checkpoint_in = argv[++index];
             if (config.checkpoint_in.empty()) {
-                throw std::invalid_argument("--checkpoint-in 不能为空");
+                throw std::invalid_argument("--checkpoint-in must not be empty");
             }
         } else if (index + 1 < argc && arg == "--inspect-checkpoint") {
             config.checkpoint_inspect = argv[++index];
             if (config.checkpoint_inspect.empty()) {
-                throw std::invalid_argument("--inspect-checkpoint 不能为空");
+                throw std::invalid_argument("--inspect-checkpoint must not be empty");
             }
         } else if (index + 1 < argc && arg == "--extract-checkpoint") {
             config.checkpoint_extract = argv[++index];
             if (config.checkpoint_extract.empty()) {
-                throw std::invalid_argument("--extract-checkpoint 不能为空");
+                throw std::invalid_argument("--extract-checkpoint must not be empty");
             }
         } else if (index + 1 < argc && arg == "--live-segment-selection") {
             config.live_segment_selection = argv[++index];
             if (config.live_segment_selection.empty()) {
                 throw std::invalid_argument(
-                    "--live-segment-selection 不能为空");
+                    "--live-segment-selection must not be empty");
             }
         } else if (index + 1 < argc && arg == "--selected-live-pages-out") {
             config.selected_live_pages_out = argv[++index];
             if (config.selected_live_pages_out.empty()) {
                 throw std::invalid_argument(
-                    "--selected-live-pages-out 不能为空");
+                    "--selected-live-pages-out must not be empty");
             }
         } else if (index + 1 < argc && arg == "--checkpoint-out") {
             config.checkpoint_out = argv[++index];
             if (config.checkpoint_out.empty()) {
-                throw std::invalid_argument("--checkpoint-out 不能为空");
+                throw std::invalid_argument("--checkpoint-out must not be empty");
             }
         } else if (arg == "--discard-final-state") {
             config.discard_final_state = true;
         } else if (index + 1 < argc && arg == "--live-pages-out") {
             config.live_pages_out = argv[++index];
             if (config.live_pages_out.empty()) {
-                throw std::invalid_argument("--live-pages-out 不能为空");
+                throw std::invalid_argument("--live-pages-out must not be empty");
             }
         } else if (index + 1 < argc && arg == "--live-counts-layout") {
             config.live_counts_layout = argv[++index];
             if (config.live_counts_layout.empty()) {
-                throw std::invalid_argument("--live-counts-layout 不能为空");
+                throw std::invalid_argument("--live-counts-layout must not be empty");
             }
         } else if (index + 1 < argc && arg == "--live-counts-out") {
             config.live_counts_out = argv[++index];
             if (config.live_counts_out.empty()) {
-                throw std::invalid_argument("--live-counts-out 不能为空");
+                throw std::invalid_argument("--live-counts-out must not be empty");
             }
         } else if (index + 1 < argc && arg == "--gc-mechanism-labels") {
             config.gc_mechanism_labels = argv[++index];
             if (config.gc_mechanism_labels.empty()) {
-                throw std::invalid_argument("--gc-mechanism-labels 不能为空");
+                throw std::invalid_argument("--gc-mechanism-labels must not be empty");
             }
         } else if (index + 1 < argc && arg == "--gc-mechanism-out") {
             config.gc_mechanism_out = argv[++index];
             if (config.gc_mechanism_out.empty()) {
-                throw std::invalid_argument("--gc-mechanism-out 不能为空");
+                throw std::invalid_argument("--gc-mechanism-out must not be empty");
             }
         } else if (index + 1 < argc && arg == "--ru-clock-file") {
             config.ru_clock_file = argv[++index];
@@ -233,7 +233,7 @@ Config parse_arguments(int argc, char* argv[]) {
         } else if (index + 1 < argc && arg == "--prefill-event-file") {
             config.prefill_event_files.push_back(argv[++index]);
             if (config.prefill_event_files.back().empty()) {
-                throw std::invalid_argument("--prefill-event-file 不能为空");
+                throw std::invalid_argument("--prefill-event-file must not be empty");
             }
         } else if (arg == "--prefill-online-events") {
             config.prefill_online_events = true;
@@ -244,7 +244,7 @@ Config parse_arguments(int argc, char* argv[]) {
         } else if (index + 1 < argc && arg == "--policy-config") {
             config.policy_config = argv[++index];
             if (config.policy_config.empty()) {
-                throw std::invalid_argument("--policy-config 不能为空");
+                throw std::invalid_argument("--policy-config must not be empty");
             }
         } else if (index + 1 < argc && arg == "--internal-placement") {
             const std::string value = normalize_name(argv[++index]);
@@ -260,7 +260,7 @@ Config parse_arguments(int argc, char* argv[]) {
                 config.placement = PlacementKind::MINOS;
             } else {
                 throw std::invalid_argument(
-                    "未知 internal placement: " + value);
+                    "Unknown internal placement: " + value);
             }
         } else if (index + 1 < argc && arg == "--gc-policy") {
             const std::string value = normalize_name(argv[++index]);
@@ -273,26 +273,26 @@ Config parse_arguments(int argc, char* argv[]) {
             } else if (value == "native") {
                 config.gc = GCKind::NATIVE;
             } else {
-                throw std::invalid_argument("未知 GC policy: " + value);
+                throw std::invalid_argument("Unknown GC policy: " + value);
             }
         } else if (index + 1 < argc && arg == "--segment-size-blocks") {
             const uint64_t value = parse_u64_argument(arg, argv[++index]);
             if (value == 0 || value >= std::numeric_limits<uint32_t>::max()) {
                 throw std::invalid_argument(
-                    arg + " 超出 uint32 范围");
+                    arg + " exceeds the uint32 range");
             }
             config.segment_size = static_cast<uint32_t>(value);
         } else if (index + 1 < argc && arg == "--open-segments") {
             const uint64_t value = parse_u64_argument(arg, argv[++index]);
             if (value == 0 || value > std::numeric_limits<uint32_t>::max()) {
-                throw std::invalid_argument("--open-segments 超出有效范围");
+                throw std::invalid_argument("--open-segments is outside the valid range");
             }
             config.open_segments = static_cast<uint32_t>(value);
             config.open_segments_set = true;
         } else if (index + 1 < argc && arg == "--max-open-segments") {
             const uint64_t value = parse_u64_argument(arg, argv[++index]);
             if (value < 2 || value > 13) {
-                throw std::invalid_argument("--max-open-segments 必须在 [2, 13]");
+                throw std::invalid_argument("--max-open-segments must be in [2, 13]");
             }
             config.max_open_segments = static_cast<uint32_t>(value);
         } else if (index + 1 < argc && arg == "--physical-capacity-blocks") {
@@ -301,7 +301,7 @@ Config parse_arguments(int argc, char* argv[]) {
             const uint64_t value = parse_u64_argument(arg, argv[++index]);
             if (value > std::numeric_limits<uint32_t>::max()) {
                 throw std::invalid_argument(
-                    "--logical-block-size-bytes 超出 uint32 范围");
+                    "--logical-block-size-bytes exceeds the uint32 range");
             }
             config.block_size = static_cast<uint32_t>(value);
         } else if (index + 1 < argc && arg == "--vba-estimate") {
@@ -311,7 +311,7 @@ Config parse_arguments(int argc, char* argv[]) {
                 parse_u64_argument(arg, argv[++index]);
             if (config.gc_trigger_segments == 0) {
                 throw std::invalid_argument(
-                    "--gc-trigger-free-segments 必须大于 0");
+                    "--gc-trigger-free-segments must be positive");
             }
         } else if (arg == "--check-invariants") {
             config.check_invariants = true;
@@ -319,7 +319,7 @@ Config parse_arguments(int argc, char* argv[]) {
             config.debug = true;
             config.check_invariants = true;
         } else {
-            throw std::invalid_argument("未知或缺少值的参数: " + arg);
+            throw std::invalid_argument("Unknown argument or missing value: " + arg);
         }
     }
     const bool replay_mode = !config.replay_manifest.empty();

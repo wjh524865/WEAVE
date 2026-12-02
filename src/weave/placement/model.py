@@ -1,4 +1,4 @@
-"""WASP 放置策略：分段 → SSD 映射决策。"""
+"""Shared models for Segment-to-SSD placement decisions."""
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 @dataclass
 class SegmentSpec:
-    """待放置的分段描述。"""
+    """A Segment available for placement."""
     volume_id: str
     segment_index: int
     temp_path: Path
@@ -23,18 +23,18 @@ class SegmentSpec:
 
     @property
     def stable_id(self) -> str:
-        """与 Predictor/实验清单一致的稳定分段标识。"""
+        """Return the stable Segment identifier used by traces and profiles."""
         return f"{self.volume_id}/seg_{self.segment_index:03d}"
 
 
 @dataclass(frozen=True)
 class SSDDeviceSpec:
-    """一块目标 SSD 的放置容量与可选固定物理几何。
+    """Nominal placement capacity and optional fixed physical SSD geometry.
 
-    ``user_capacity_blocks`` 用于名义分配容量 guardrail；
-    ``physical_capacity_blocks`` 仅用于模拟器几何。两者属于不同资源口径：
-    云盘名义分配容量可以超额承诺，不能据此强迫模拟器创建同等大小的闪存地址空间。
-    为 ``None`` 时，模拟阶段按该 SSD 实际工作集和共同 OP 比例单独求物理容量。
+    user_capacity_blocks bounds nominal allocation. physical_capacity_blocks
+    defines simulated flash capacity, which can differ under overcommitment.
+    When physical capacity is None, simulation derives it from the device's
+    actual working set and the common OP ratio.
     """
     ssd_id: int
     user_capacity_blocks: int
@@ -54,7 +54,7 @@ class SSDDeviceSpec:
 
 @dataclass
 class SSDAllocation:
-    """单块 SSD 上放置了哪些段。"""
+    """Segments assigned to one SSD."""
     ssd_id: int
     segments: List[SegmentSpec] = field(default_factory=list)
     user_capacity_blocks: Optional[int] = None
@@ -78,7 +78,7 @@ class SSDAllocation:
 
 @dataclass
 class PlacementPlan:
-    """一个完整的放置方案。"""
+    """A complete Segment placement plan."""
     ssds: List[SSDAllocation]
     predicted_total_physical_writes: Optional[float] = None
     predicted_cluster_waf: Optional[float] = None

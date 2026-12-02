@@ -238,7 +238,7 @@ void Simulator::remove_sealed_segment(uint32_t segment_id) {
     if (segment.state != SegmentState::SEALED ||
         segment.sealed_position >= sealed_segment_ids_.size() ||
         sealed_segment_ids_[segment.sealed_position] != segment_id) {
-        throw std::logic_error("sealed vector position 损坏");
+        throw std::logic_error("Corrupt sealed-vector position");
     }
     const uint32_t position = segment.sealed_position;
     const uint32_t moved = sealed_segment_ids_.back();
@@ -252,7 +252,7 @@ void Simulator::mark_segment_dirty(uint32_t segment_id) {
     SegmentMeta& segment = segments_[segment_id];
     if (segment.state != SegmentState::SEALED || segment.invalid_blocks == 0) {
         throw std::logic_error(
-            "只有含垃圾的 sealed segment 可进入 dirty index");
+            "Only sealed segments containing invalid pages may enter the dirty index");
     }
     if (segment.dirty_position != INVALID_SEGMENT) {
         return;
@@ -266,7 +266,7 @@ void Simulator::remove_dirty_segment(uint32_t segment_id) {
     SegmentMeta& segment = segments_[segment_id];
     if (segment.dirty_position >= dirty_segment_ids_.size() ||
         dirty_segment_ids_[segment.dirty_position] != segment_id) {
-        throw std::logic_error("dirty vector position 损坏");
+        throw std::logic_error("Corrupt dirty-vector position");
     }
     const uint32_t position = segment.dirty_position;
     const uint32_t moved = dirty_segment_ids_.back();
@@ -305,7 +305,7 @@ void Simulator::perform_gc(uint32_t victim_id) {
     SegmentMeta& victim = segments_[victim_id];
     if (victim.state != SegmentState::SEALED || (victim.invalid_blocks == 0 && !adaptive_policy())) {
         throw std::logic_error(
-            "GC victim 必须含垃圾，除非有状态策略允许全live年龄链回收");
+            "GC victims must contain invalid pages unless the stateful policy permits all-live age-chain collection");
     }
     const uint64_t expected_valid = victim.valid_blocks;
     if (ru_diagnostics_) ru_diagnostics_->snapshot("gc",victim_id,victim.class_id,
@@ -345,7 +345,7 @@ void Simulator::perform_gc(uint32_t victim_id) {
     }
     timing_.gc_migration_ns += elapsed_nanoseconds(migration_started);
     if (migrated != expected_valid) {
-        throw std::logic_error("GC 实际搬迁数与 victim 元数据不一致");
+        throw std::logic_error("GC copy count differs from victim metadata");
     }
 
     // Update SepBIT's class-1 estimator only after every block has moved,
@@ -389,7 +389,7 @@ void Simulator::run_gc_batch(
         std::chrono::steady_clock::now();
     ++timing_.gc_batch_calls;
     if (in_gc_) {
-        throw std::logic_error("禁止递归触发 GC");
+        throw std::logic_error("Recursive GC is not allowed");
     }
 
     in_gc_ = true;
@@ -424,7 +424,7 @@ void Simulator::run_gc_batch(
     in_gc_ = false;
     if (free_segment_ids_.size() < host_reopen_reserve) {
         throw std::runtime_error(
-            "GC后没有为 pending host write 保留补开空间");
+            "GC did not reserve an open segment for the pending user write");
     }
     timing_.gc_batch_ns += elapsed_nanoseconds(batch_started);
 }

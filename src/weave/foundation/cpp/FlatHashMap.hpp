@@ -58,7 +58,7 @@ private:
         }
         // Adaptive SSD metadata can contain hundreds of millions of entries.
         // Rounding that table to a power of two nearly doubles its resident
-        // storage at the EXP-0035 geometry.  Eight slots align the key array
+        // storage for large device geometries. Eight slots align the key array
         // to cache-line-sized byte spans while preserving the same 70% load
         // contract without the large empty tail.
         const size_t granularity = 8;

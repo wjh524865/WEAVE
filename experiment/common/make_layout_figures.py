@@ -38,7 +38,7 @@ DISPLAY_SINGLE_PT, DISPLAY_DOUBLE_PT = 241.14749 / 1.00375, 506.295 / 1.00375
 # Successive author-requested increases: 1.5x, followed by another 1.2x.
 HEIGHT_MULTIPLIER = 1.5 * 1.2
 BASE_PANEL_PT = 29.613478067475544 * HEIGHT_MULTIPLIER
-# Preserve the accepted publication scale when font weights and titles change.
+# Publication scale for figure labels and titles.
 EXPORT_WIDTH_PT = (487.8267517089844, 243.32122802734375, 217.70310974121094,
                    222.1031036376953, 214.37498474121094, 229.5843505859375,
                    504.0, 504.0)
@@ -82,7 +82,7 @@ def grid(ax):
 
 
 def figure_fonts(number):
-    """Use Figure 1's scale, with the accepted one-line-title ratio for 7/8."""
+    """Use Figure 1's label scale and single-line titles for Figures 7 and 8."""
     width = DISPLAY_DOUBLE_PT if number == 1 else DISPLAY_SINGLE_PT
     factor = REFERENCE_SCALE / (width / EXPORT_WIDTH_PT[number - 1])
     if number in (7, 8):
