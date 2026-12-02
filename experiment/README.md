@@ -32,15 +32,15 @@ elsewhere in the paper.
 
 | Bundle figure | Experiment | Content | Output stem |
 | --- | --- | --- | --- |
-| 1 | [01_overall](01_overall/README.md), §5.2 | Overall extra writes, per-cycle costs, cumulative savings | `fig01-overall` |
-| 2 | [02_mechanisms](02_mechanisms/README.md), §5.3 | Role dictionaries and SSD allocations | `fig02-role-dictionary` |
+| 1 | [01_overall](01_overall/), §5.2 | Overall extra writes, per-cycle costs, cumulative savings | `fig01-overall` |
+| 2 | [02_mechanisms](02_mechanisms/), §5.3 | Role dictionaries and SSD allocations | `fig02-role-dictionary` |
 | 3 | §5.3 | Per-role WAF and Balance-only reference | `fig03-role-waf` |
 | 4 | §5.3 | Global, before, and after composition with role completion | `fig04-role-composition` |
 | 5 | §5.3 | Cluster lifespan composition over windows | `fig05-cluster-stability` |
 | 6 | §5.3 | Role completion over subsequent windows | `fig06-role-stability` |
-| 7 | [03_tradeoffs](03_tradeoffs/README.md), §5.4 | Retention parameter and layout-lifetime cost | `fig07-eta-tradeoff` |
+| 7 | [03_tradeoffs](03_tradeoffs/), §5.4 | Retention parameter and layout-lifetime cost | `fig07-eta-tradeoff` |
 | 8 | §5.4 | Copy occupancy, migration writes, and batch transmission time | `fig08-alpha-tradeoff` |
-| 9 | [04_sensitivity](04_sensitivity/README.md), §5.5 | OP, internal mechanisms, and role-generation threshold | `fig09-sensitivity` |
+| 9 | [04_sensitivity](04_sensitivity/), §5.5 | OP, internal mechanisms, and role-generation threshold | `fig09-sensitivity` |
 
 Each module has a `plot.py` entry point and a `config.json` recording its
 inputs and output names. To redraw one module:
