@@ -1,0 +1,30 @@
+{
+  "module": "02_mechanisms",
+  "paper_section": "5.3",
+  "default_mode": "checked_in_data",
+  "data_dir": "results/paper/02_mechanisms/data",
+  "figure_dir": "results/paper/02_mechanisms/figures",
+  "output_dir": "results/reproduced/02_mechanisms",
+  "figures": [
+    {
+      "bundle_number": 2,
+      "stem": "fig02-role-dictionary"
+    },
+    {
+      "bundle_number": 3,
+      "stem": "fig03-role-waf"
+    },
+    {
+      "bundle_number": 4,
+      "stem": "fig04-role-composition"
+    },
+    {
+      "bundle_number": 5,
+      "stem": "fig05-cluster-stability"
+    },
+    {
+      "bundle_number": 6,
+      "stem": "fig06-role-stability"
+    }
+  ]
+}

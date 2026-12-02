@@ -1,0 +1,25 @@
+{
+  "scope": "Figure 1–9, latest accepted style; Figure 1(c) is +456.6 TiB vs No migration.",
+  "renderer_changes": "Package-local paths/imports only; plot functions and styles preserved.",
+  "data_changes": "None. All 14 CSVs copied byte-for-byte.",
+  "loaders": "Original accounting/validation functions extracted verbatim; old rendering and CSV-writing routines omitted.",
+  "alignment_tool": "Bundled audit_panel_alignment.py from nature-figure; standard-library dependencies only.",
+  "original_sources_sha256": {
+    "layout-v2/make_layout_figures.py": "ff7909a09de3de1989e251c829305994ca1b41163dd91fa6935f851e008e66ea",
+    "layout-v2/make_sensitivity_figure.py": "48b7908d4719dcaae87315c4f24f9bffd430b2f4534e0e14601251d142d4f972",
+    "5.2/make_section52_figures.py": "e7068f5d60ca035adec6f2ac0b3d1f5f5cbef9c7529751a7987a2e4e658cdf39",
+    "5.3/make_section53_figures.py": "c7a623375718b98e269f09d59d3da8423b73acef76c92f1f99cd1515d6eca232",
+    "audit_panel_alignment.py": "4ed2d6afe9db45aaf6ca26aeb264cfc251ae92b49ee9fbf117d926e1956acf56"
+  },
+  "reference_pdf_sha256": {
+    "Figure-1.pdf": "88cc97653ef7a003abbd26964525289df0654d36f6741f930ec7d1cd57dee9eb",
+    "Figure-2.pdf": "2cfaf1a5688ec923239ef7ee6437a1bf700ac28fd5470603c8434ad7c3b9626f",
+    "Figure-3.pdf": "0f82de9e43fb45c3c00464237efabbd2f0d9b56595d74080914690ecee42ad3c",
+    "Figure-4.pdf": "45fc6d1b425cfb4545a1e95bc2e946f02688a337afa271bd653b7da9c090a4f7",
+    "Figure-5.pdf": "fb8d857ef0d4553176093c95be68565f9fb11bc1d99a84e9c9a01094ec489320",
+    "Figure-6.pdf": "baffb382db9b6132065fc5cc4b850c99eabdc1a60375a594ab348a7d9ee0a96d",
+    "Figure-7.pdf": "4991e1048aa340383b7a86b9f13b11ad44faab86149a68515b3993e7030b735c",
+    "Figure-8.pdf": "3ef47d5379f2beb50e5226fb0771ca77504ce3299af8d631ab920919ab1f205f",
+    "Figure-9.pdf": "6862ccb4724146a61e77d0c3416e48088a6607a2b1c2be6cc4f82ce0b686a896"
+  }
+}

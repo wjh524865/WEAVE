@@ -1,0 +1,65 @@
+{
+  "ssd_simulator": {
+    "output": "simulator/cpp/build/ssd_simulator",
+    "sources": [
+      "simulator/cpp/src/main.cpp",
+      "simulator/cpp/src/Config.cpp",
+      "simulator/cpp/src/AdaptiveMechanismDiagnostics.cpp",
+      "simulator/cpp/src/AdaptivePolicyInput.cpp",
+      "simulator/cpp/src/Replay.cpp",
+      "simulator/cpp/src/EventReplay.cpp",
+      "features/cpp/MixedFeatureCollector.cpp",
+      "trace/cpp/CanonicalTemp.cpp",
+      "simulator/cpp/src/Simulator.cpp",
+      "simulator/cpp/src/GroupManager.cpp",
+      "simulator/cpp/src/PolicyAdapter.cpp",
+      "simulator/cpp/src/GCMechanismDiagnostics.cpp",
+      "simulator/cpp/src/GCExposureDiagnostics.cpp",
+      "simulator/cpp/src/RULifecycleDiagnostics.cpp",
+      "simulator/cpp/src/GarbageCollector.cpp",
+      "simulator/cpp/src/Invariants.cpp",
+      "simulator/cpp/src/Checkpoint.cpp",
+      "simulator/cpp/src/CheckpointFormat.cpp",
+      "simulator/cpp/src/CheckpointSelection.cpp",
+      "ssd_policy/PlacementPolicy.cpp",
+      "ssd_policy/VictimPolicy.cpp",
+      "ssd_policy/minos/Policy.cpp",
+      "ssd_policy/minos/QuantileEstimator.cpp"
+    ]
+  },
+  "global_trace_router": {
+    "output": "cluster/cpp/build/global_trace_router",
+    "sources": [
+      "cluster/cpp/global_trace_router_main.cpp",
+      "cluster/cpp/GlobalTraceRouter.cpp"
+    ]
+  },
+  "turnover_invalidation_timeline": {
+    "output": "features/cpp/build/turnover_invalidation_timeline",
+    "sources": [
+      "features/cpp/turnover_invalidation_timeline_main.cpp",
+      "features/cpp/TurnoverInvalidationTimeline.cpp",
+      "features/cpp/SegmentEventSpool.cpp"
+    ]
+  },
+  "mixed_feature_replay": {
+    "output": "features/cpp/build/mixed_feature_replay",
+    "sources": [
+      "features/cpp/mixed_feature_replay_main.cpp",
+      "features/cpp/MixedFeatureCollector.cpp",
+      "trace/cpp/CanonicalTemp.cpp"
+    ]
+  },
+  "frozen_wss_trace": {
+    "output": "trace/cpp/build/frozen_wss_trace",
+    "sources": [
+      "trace/cpp/FrozenWssTrace.cpp"
+    ]
+  },
+  "frozen_segment_stats": {
+    "output": "trace/cpp/build/frozen_segment_stats",
+    "sources": [
+      "trace/cpp/FrozenSegmentStats.cpp"
+    ]
+  }
+}

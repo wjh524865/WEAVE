@@ -1,0 +1,18 @@
+{
+  "module": "03_tradeoffs",
+  "paper_section": "5.4",
+  "default_mode": "checked_in_data",
+  "data_dir": "results/paper/03_tradeoffs/data",
+  "figure_dir": "results/paper/03_tradeoffs/figures",
+  "output_dir": "results/reproduced/03_tradeoffs",
+  "figures": [
+    {
+      "bundle_number": 7,
+      "stem": "fig07-eta-tradeoff"
+    },
+    {
+      "bundle_number": 8,
+      "stem": "fig08-alpha-tradeoff"
+    }
+  ]
+}

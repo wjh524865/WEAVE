@@ -1,0 +1,16 @@
+system,parameter,parameter_value,business_waf
+weave,op,0.10,3.188293
+weave,op,0.15,2.327396
+weave,op,0.20,1.837721
+balance,op,0.10,3.936242
+balance,op,0.15,2.623942
+balance,op,0.20,2.016124
+weave,internal_mechanism,sepgc,2.466898
+weave,internal_mechanism,sepbit,2.301032
+weave,internal_mechanism,minos,2.198188
+balance,internal_mechanism,sepgc,3.192766
+balance,internal_mechanism,sepbit,2.600735
+balance,internal_mechanism,minos,2.468855
+weave,q,0.60,2.301032
+weave,q,0.70,2.301032
+weave,q,0.80,2.311170

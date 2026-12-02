@@ -1,0 +1,146 @@
+{
+  "status": "PASS",
+  "validation_date": "2026-12-02",
+  "execution": "python3 run.py outside the original repository; NATURE_FIGURE_SCRIPTS and PYTHONPATH unset",
+  "csv_files": 14,
+  "csv_bytes_unchanged": true,
+  "output_counts": {
+    "pdf": 9,
+    "svg": 9,
+    "png": 9
+  },
+  "pdf_comparisons": [
+    {
+      "figure": 1,
+      "page_size_equal": true,
+      "text_equal": true,
+      "raster_equal_at_216_dpi": true,
+      "page_size_pt": [
+        487.8267517089844,
+        97.94872283935547
+      ]
+    },
+    {
+      "figure": 2,
+      "page_size_equal": true,
+      "text_equal": true,
+      "raster_equal_at_216_dpi": true,
+      "page_size_pt": [
+        243.32122802734375,
+        84.7016830444336
+      ]
+    },
+    {
+      "figure": 3,
+      "page_size_equal": true,
+      "text_equal": true,
+      "raster_equal_at_216_dpi": true,
+      "page_size_pt": [
+        217.70310974121094,
+        71.62749481201172
+      ]
+    },
+    {
+      "figure": 4,
+      "page_size_equal": true,
+      "text_equal": true,
+      "raster_equal_at_216_dpi": true,
+      "page_size_pt": [
+        222.1031036376953,
+        152.7173614501953
+      ]
+    },
+    {
+      "figure": 5,
+      "page_size_equal": true,
+      "text_equal": true,
+      "raster_equal_at_216_dpi": true,
+      "page_size_pt": [
+        214.37498474121094,
+        121.05047607421875
+      ]
+    },
+    {
+      "figure": 6,
+      "page_size_equal": true,
+      "text_equal": true,
+      "raster_equal_at_216_dpi": true,
+      "page_size_pt": [
+        229.5843505859375,
+        81.93204498291016
+      ]
+    },
+    {
+      "figure": 7,
+      "page_size_equal": true,
+      "text_equal": true,
+      "raster_equal_at_216_dpi": true,
+      "page_size_pt": [
+        504.0,
+        158.4521942138672
+      ]
+    },
+    {
+      "figure": 8,
+      "page_size_equal": true,
+      "text_equal": true,
+      "raster_equal_at_216_dpi": true,
+      "page_size_pt": [
+        504.0,
+        158.7959442138672
+      ]
+    },
+    {
+      "figure": 9,
+      "page_size_equal": true,
+      "text_equal": true,
+      "raster_equal_at_216_dpi": true,
+      "page_size_pt": [
+        240.24656677246094,
+        87.03550720214844
+      ]
+    }
+  ],
+  "unchanged_calculation_functions": [
+    "data52.py:load_rows",
+    "data52.py:aggregate",
+    "data52.py:cumulative_points",
+    "data53.py:read_csv",
+    "data53.py:vector",
+    "data53.py:load_data"
+  ],
+  "environment": {
+    "figures": 9,
+    "data_files": 14,
+    "data_unchanged_during_run": true,
+    "matches_supplied_csvs": true,
+    "python": "3.9.6",
+    "matplotlib": "3.9.4",
+    "numpy": "2.0.2",
+    "Pillow": "11.3.0",
+    "fonts": {
+      "normal": {
+        "file": "Arial.ttf",
+        "sha256": "525979822591a3447cfc49d943d6f7683508e25543407871c0ed8fed05fd2bd9"
+      },
+      "bold": {
+        "file": "Arial Bold.ttf",
+        "sha256": "d72db21f9242aedd6b917d8549ad5921766b24d5f8d0becfda2ff4c620b3c2e0"
+      }
+    },
+    "base_panel_height_pt": 53.30426052145597,
+    "figure1c_reference": "No migration",
+    "figure1c_saved_tib": 456.568475,
+    "outputs": {
+      "pdf/Figure-1.pdf": "2e3572c3dac102d72c6490d3dcf920d011a634b69fc39d3d55aa4b18c9e4b3da",
+      "pdf/Figure-2.pdf": "fbc7aa4ffb9ff061f90e9f7e4f6d3926f7aa0a9500f5b09ea1097b38d43206e6",
+      "pdf/Figure-3.pdf": "ecab47298209ec830bc2ec5aeb9ca3a05aaf372bd14c407a8300191399991b7a",
+      "pdf/Figure-4.pdf": "4f48cc838f1385d5d237b8466e116bcfb2e3736371649f7aee051d55ca4c4cc9",
+      "pdf/Figure-5.pdf": "7ecb7549531fe0ef36c7b676a474ddb5e79f580288ecbe1324c80420e8975124",
+      "pdf/Figure-6.pdf": "dfd4c17874021f62c3e86db3cbdba83dc45b11080964af26772e5d4cc650e8ea",
+      "pdf/Figure-7.pdf": "cf222c20da76f1ff3126524058a72be8376ba86dabc4263afc774d3518a2a6e0",
+      "pdf/Figure-8.pdf": "f009422e14d08efa8e7639f6a98b3a6d616ef33b989a25c92def1bd82779bfee",
+      "pdf/Figure-9.pdf": "19fc288f02230ed69fff6f9cfd9648198b5a6b0969c40e65083955bc8c1f007e"
+    }
+  }
+}

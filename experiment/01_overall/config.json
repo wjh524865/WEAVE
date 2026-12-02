@@ -1,0 +1,14 @@
+{
+  "module": "01_overall",
+  "paper_section": "5.2",
+  "default_mode": "checked_in_data",
+  "data_dir": "results/paper/01_overall/data",
+  "figure_dir": "results/paper/01_overall/figures",
+  "output_dir": "results/reproduced/01_overall",
+  "figures": [
+    {
+      "bundle_number": 1,
+      "stem": "fig01-overall"
+    }
+  ]
+}

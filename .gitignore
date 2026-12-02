@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+*.building
+.DS_Store
+data/raw/*
+!data/raw/.gitkeep
+results/reproduced/
+.cache/
